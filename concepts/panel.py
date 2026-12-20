@@ -17,6 +17,9 @@ FLOOR, LAND, LINK_T = 4.8, 5.4, 2.4
 FIXINGS = [(0, 27, 0), (0, 108, 0), (0, 335.5, 0),
            (-105, 171, 90), (-82, 171, 90), (118, 171, 90)]
 SPLINT = (76, 171, m.degrees(m.atan(.36)))
+GREY = cq.Color(.55, .57, .58, 1, True)
+ORANGE = cq.Color(.99, .39, .07, 1, True)
+LINK = cq.Color(.32, .35, .37, 1, True)
 
 
 def box(x, y, w, h, z=0, t=THICK, r=0):
@@ -101,19 +104,10 @@ def assembly():
 
 
 def accents(panels):
-    # Thin overlays applied after the four structural tiles are assembled.
-    disc = pin(-56, 34, 108, 0, .8)
-    cut = box(-56, 16.68, 140, 6/m.hypot(1, .22), -1, 3)
-    cut = cut.rotate((-56, 16.68, 0), (-56, 16.68, 1), m.degrees(m.atan(.22)))
-    masks = dict(A=strip(-93, 23).fuse(strip(-74, 4)),
-                 B=pin(-161, -69, 436, 0, .8), D=disc.cut(cut))
-    out = {}
-    for letter, mask in masks.items():
-        for tile, panel in panels.items():
-            parts = panel.intersect(mask).Solids()
-            for i, part in enumerate(sorted(parts, key=lambda p: -p.Volume()), 1):
-                out[f'{letter}_{tile}_{i}'] = part
-    return out
+    # Keep the broad band first on both tiles, including across the seam.
+    return {f'A_{tile}_{i}': panels[tile].intersect(strip(center, width)).Solids()[0]
+            for tile in ('P1', 'P3')
+            for i, (center, width) in enumerate(((-93, 23), (-74, 4)), 1)}
 
 
 def stl_check(file):
@@ -151,13 +145,11 @@ def layouts(parts):
         '01_grey': [at('P1', 0, 0), at('S', 139, 120)]
                    + [at('W', 132, 6+20*j) for j in range(4)]
                    + [at('K', 132, 90+12*j) for j in range(2)],
-        '02_colour_if_C': [at('P2', 0, 0)],
+        '02_grey': [at('P2', 0, 0)],
         '03_grey': [at('P3', 0, 0)],
         '04_grey': [at('P4', 0, 0)],
         '05_A': [at('A_P1_1', 0, 0), at('A_P1_2', 0, 0),
                  at('A_P3_1', 60, 0), at('A_P3_2', 60+28.5, 0)],
-        '05_B': [at('B_P3_1', 0, 0), at('B_P4_1', 128, 0)],
-        '05_D': [at('D_P3_1', 0, 0), at('D_P3_2', 0, 85)],
     }
     for name, bodies in plates.items():
         for i, body in enumerate(bodies):
@@ -175,7 +167,8 @@ def layouts(parts):
 def run():
     panels, links, joints, windows, pockets = assembly()
     splint = box(0, 0, 3.6, 30, 0, 1.6, 1.4)
-    pieces = dict(panels, **links, S=splint, **accents(panels))
+    bands = accents(panels)
+    pieces = dict(panels, **links, S=splint, **bands)
     for kind, name in [('K', 'Test'), ('W', 'TestW')]:
         unit = box(0, 0, 54, WIDTH[kind]+9).cut(pockets[kind])
         pieces[name] = unit.intersect(box(13.5+SEAM/4, 0, 27-SEAM/2, 30, -1, 10))
@@ -184,7 +177,8 @@ def run():
         assert brace.distance(window) > .85
     for key in ('P2', 'P4'):
         assert brace.translate((0, 0, -.1)).intersect(panels[key]).Volume() > 4.8
-    group = list(panels.values()) + joints + [brace]
+    overlays = {name: obj.translate((0, 0, -.8)) for name, obj in bands.items()}
+    group = list(panels.values()) + joints + [brace] + list(overlays.values())
     for i, part in enumerate(group):
         for other in group[:i]+list(windows):
             assert part.intersect(other).Volume() < 1e-4
@@ -205,12 +199,20 @@ def run():
                             cm3=round(part.Volume()/1000, 3))
         print(name, report[name]['size'], report[name]['cm3'], flush=True)
     step = OUT/'display.step'
-    cq.exporters.export(cq.Compound.makeCompound(group).mirror('YZ'), str(step))
+    display = cq.Assembly(name='A_Fascia')
+    for name, part in panels.items():
+        display.add(part.mirror('YZ'), name=name, color=GREY)
+    for i, (kind, part) in enumerate(zip(KEY_TYPES, joints), 1):
+        display.add(part.mirror('YZ'), name=f'{kind}_{i:02}', color=LINK)
+    display.add(brace.mirror('YZ'), name='S', color=LINK)
+    for name, part in overlays.items():
+        display.add(part.mirror('YZ'), name=name, color=ORANGE)
+    display.export(str(step))
     check = cq.importers.importStep(str(step)).val()
-    assert len(check.Solids()) == 11 and check.isValid()
+    assert len(check.Solids()) == 15 and check.isValid()
     assert abs(check.Volume()-sum(p.Volume() for p in group)) < .1
     for got, expected in zip((check.BoundingBox().xlen,check.BoundingBox().ylen,
-                              check.BoundingBox().zlen), (248,342,9.6)):
+                              check.BoundingBox().zlen), (248,342,10.4)):
         assert abs(got-expected) < .01
     # Re-measure both contact patches below each key in the exported STEP.
     surface = 0
@@ -234,7 +236,7 @@ def run():
                                                   land_area_mm2=round(surface, 2),
                                                   splint=back(SPLINT)), indent=2)+'\n')
     layouts(pieces)
-    print(f'Verified: 11 solids, 12 lands ({surface:.2f} mm2), 2 open windows, watertight STLs.')
+    print(f'Verified: 15 solids, 12 lands ({surface:.2f} mm2), 2 open windows, watertight STLs.')
 
 
 if __name__ == '__main__':

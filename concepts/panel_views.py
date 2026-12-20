@@ -1,4 +1,4 @@
-"""Rebuild visual checks from the validated STL set in panel-fit."""
+"""Rebuild A assembly from the STEP preview and joint details from actual STLs."""
 import json
 import math
 import struct
@@ -14,12 +14,10 @@ from compact import b
 
 folder = b.root/'panel-fit'
 data = json.loads((folder/'parts.json').read_text())
-yellow = b.material('Yellow', (.99, .745, .045))
-green = b.material('Green', (.125, .451, .332))
 graphite = b.material('Contrast for connectors', (.28, .31, .33))
 
 
-def mesh(name, color, shift=(0, 0, 0), rotation=0, fitted=False):
+def mesh(name, color, shift=(0, 0, 0), rotation=0):
     fid = (folder/f'{name}.stl').read_bytes()
     ox, oy, oz = data['parts'][name]['origin']
     dx, dy, dz = shift
@@ -30,7 +28,7 @@ def mesh(name, color, shift=(0, 0, 0), rotation=0, fitted=False):
         for i in (3, 6, 9):
             x, y, z = tri[i]+ox, tri[i+1]+oy, tri[i+2]+oz
             u, v, w = x*c-y*s+dx, y*c+x*s+dy, z+dz
-            pos = (-u, w-12, v+b.H) if fitted else (u, v, w)
+            pos = (u, v, w)
             ids.append(vertices.setdefault(tuple(a/1000 for a in pos), len(vertices)))
         faces.append(ids)
     geometry = bpy.data.meshes.new(name)
@@ -39,30 +37,22 @@ def mesh(name, color, shift=(0, 0, 0), rotation=0, fitted=False):
     return b.link(name, geometry)
 
 
-def assembly(letter, color):
-    for i in range(1, 5):
-        mesh(f'P{i}', color if letter == 'C' and i == 2 else b.grey, fitted=True)
-    for kind, (x, y, angle) in zip(data['key_types'], data['keys']):
-        mesh(kind, b.grey, (x, y, data['key_z']), angle, True)
-    x, y, angle = data['splint']
-    mesh('S', b.grey, (x, y, 8), angle, True)
-    for name in data['parts']:
-        if name.startswith(letter+'_'):
-            mesh(name, color, (0, 0, -.8), fitted=True)
+def assembly(path):
+    data = json.loads(path.read_text())
+    finishes = {}
+    for i, x, angle in [(1, -.189, -22), (2, .199, 142)]:
+        b.group = b.link(f'Arch-{i}', None)
+        b.group.location.x = x
+        b.group.rotation_euler.z = math.radians(angle)
+        for name, (rgb, vertices, triangles) in data.items():
+            if tuple(rgb) not in finishes:
+                finishes[tuple(rgb)] = b.material(name, rgb)
+            geometry = bpy.data.meshes.new(name)
+            geometry.from_pydata([tuple(a/1000 for a in p) for p in vertices], [], triangles)
+            geometry.materials.append(finishes[tuple(rgb)])
+            b.link(name, geometry)
+        b.group = None
 
-
-for i, accent in enumerate((b.orange, green, yellow, b.orange), 1):
-    b.group = b.link(f'Arch-{i}', None)
-    b.group.location.x = (i-2.5)*.338-.013
-    b.group.rotation_euler.z = math.radians(-16)
-    b.machine()
-    compact.base()
-    compact.power()
-    for obj in b.group.children:
-        if obj.type == 'MESH' and obj.data.materials[0] == b.orange:
-            obj.data.materials[0] = accent
-    assembly('ABCD'[i-1], accent)
-    b.group = None
 
 # Rear face up. Highlight only the planar lands in the exploded view.
 def highlight(obj):
@@ -77,7 +67,7 @@ for j, spread in ((5, 23), (6, 0)):
     b.group.location.x = -.168 if spread else .168
     for i in range(1, 5):
         sx, sy = (1 if i % 2 else -1), (1 if i <= 2 else -1)
-        tile = mesh(f'P{i}', yellow if i == 2 else b.grey, (sx*spread, sy*spread, 0))
+        tile = mesh(f'P{i}', b.grey, (sx*spread, sy*spread, 0))
         if spread:
             highlight(tile)
     for kind, (x, y, angle) in zip(data['key_types'], data['keys']):
@@ -97,8 +87,10 @@ for x, kind, half in [(-30, 'W', 'TestW'), (30, 'K', 'Test')]:
 b.group = None
 
 if __name__ == '__main__':
-    compact.render('panel-colours.png', (1, 2, 3, 4), 2620, 910, 1.37,
-                   (0, -2, .53), (0, .02, .184))
+    if '--' in sys.argv:
+        assembly(Path(sys.argv[sys.argv.index('--')+1]))
+        compact.render('A-review.png', (1, 2), 1920, 1110, .831,
+                       (0, -2, .69), (0, .02, .185))
     compact.render('panel-joints.png', (5, 6), 1680, 1060, .69,
                    (0, .064, 2), (0, .171, 0))
     compact.render('panel-bond.png', (7,), 1560, 700, .130,

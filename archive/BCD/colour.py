@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'concepts'))
 import compact
 from compact import b
 
@@ -79,7 +79,8 @@ for i, accent in enumerate((b.orange, pine, yellow, b.orange), 1):
 
 if __name__ == '__main__':
     for name, pair in [('colour-ab.png', (1, 2)), ('colour-cd.png', (3, 4))]:
-        compact.render(name, pair, 1540, 1000, .704, (0, -2, .563), (0, .022, .184))
+        compact.render(Path(__file__).resolve().parent/name, pair, 1540, 1000, .704,
+                       (0, -2, .563), (0, .022, .184))
     for obj in b.scene.objects:
         if obj.parent:
             obj.hide_render = obj.name.startswith('Opening')
