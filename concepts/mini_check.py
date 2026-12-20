@@ -67,6 +67,14 @@ def check(s):
         base = 'Cradle_'+name[-1] if name.startswith('Inlay_') else name[2:4]
         area = contact(name,base,(0,1,0))
         assert abs(area-s[name].Volume()/.8)<.05,(name,area)
+    eye=s['Inlay_R'].BoundingBox()
+    assert abs(eye.zlen-m.RIGHT_INLAY_HEIGHT)<.001 and abs(s['Inlay_L'].BoundingBox().zlen-39)<.001
+    assert abs(eye.center.z-s['A_P4_chevron'].BoundingBox().center.z)<.001
+    # Check both boundaries inside the recess and solid material just beyond.
+    for end,sign in ((eye.zmin,-1),(eye.zmax,1)):
+        for offset,solid in [(.23,False),(.27,True)]:
+            probe=box(112,-24.1,.1,.2,end+sign*offset-.005,.01)
+            assert (probe.intersect(s['Cradle_R']).Volume()>.0001)==solid
     print('Bond faces',result['lands_mm2'])
     keep = m.upright(a.profile(m.HOT,-21,33))
     for key in frame:

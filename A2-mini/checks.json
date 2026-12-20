@@ -331,7 +331,7 @@
     "Inner_pad / Cradle_R (0.342, -0.94, 0)": 199.142,
     "Outer_pad / Cradle_R (-0.342, 0.94, 0)": 199.142,
     "Inlay_L / Cradle_L (0, 1, 0)": 183.766,
-    "Inlay_R / Cradle_R (0, 1, 0)": 183.766,
+    "Inlay_R / Cradle_R (0, 1, 0)": 111.766,
     "A_P3_edge / P3 (0, 1, 0)": 6544.535,
     "A_P4_chevron / P4 (0, 1, 0)": 176.818
   },

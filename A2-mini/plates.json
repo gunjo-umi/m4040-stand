@@ -134,7 +134,7 @@
     "min_triangle_mm2": 0.00064954,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 5.812,
+    "volume_cm3": 5.755,
     "edge_margin": 28.5,
     "parts": {
       "A_P3_edge": {
@@ -160,7 +160,7 @@
         "y": 28.5,
         "size": [
           4.8,
-          39.0,
+          24.0,
           0.8
         ]
       },
@@ -220,7 +220,7 @@
     "min_triangle_mm2": 0.00011895,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 262.066,
+    "volume_cm3": 262.13,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_R": {
