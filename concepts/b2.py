@@ -131,6 +131,10 @@ def stand():
         plate('Buttress', side*107, -37, H+15, 12, 63, 15, 4, grey, 2).rotation_euler.x = m.radians(53)
     for y in (-48, 127):
         plate('Tie', 0, y, 10, 174, 24, 12, 4, grey, 2)
+    angle_key()
+
+
+def angle_key():
     plate('Index shelf', 59, 93, 15, 68, 84, 8, 3, grey, 1)
     for angle in (15, 20, 25):
         a = m.radians(angle)
@@ -215,15 +219,16 @@ def face():
     tag.location, tag.rotation_euler.x = (x/1000, -.012, (H+46)/1000), m.pi/2
 
 
-for i, x, angle in [(1, -.193, -19), (2, .195, 144)]:
-    group = link('B2-%d' % i, None)
-    group.location.x = x
-    group.rotation_euler.z = m.radians(angle)
-    machine()
-    stand()
-    adapter()
-    face()
-    group = None
+if __name__ == '__main__':
+    for i, x, angle in [(1, -.193, -19), (2, .195, 144)]:
+        group = link('B2-%d' % i, None)
+        group.location.x = x
+        group.rotation_euler.z = m.radians(angle)
+        machine()
+        stand()
+        adapter()
+        face()
+        group = None
 
 plate('Stage', 0, 0, -11, 6000, 6000, 22, 0, table)
 
