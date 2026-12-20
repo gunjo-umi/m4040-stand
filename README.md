@@ -1,7 +1,7 @@
 # Dell Inspiron M4040 3D打印散热架数据表
 整理 2026-12-20，来源见文末
 
-新增[展示面分件试配包](panel-fit/README.md)，含 A1 mini 分件 STL、装配 STEP 和试片。[分件配色](docs/panel-colours.png) · [背面拼装](docs/panel-joints.png)。仅涵盖展示面，未完成整机实打。
+新增[展示面 495 胶粘试配包](panel-fit/README.md)，含 A1 mini 分件 STL、装配 STEP 和两种接头试片。背面无螺钉。[胶台近照](docs/panel-bond.png) · [分件配色](docs/panel-colours.png) · [背面拼装](docs/panel-joints.png)。仅涵盖展示面，未完成实打。
 
 当前选用 [3 号拱形底座与双开窗饰板](docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[正反面](docs/compact.png) · [三档俯视图](docs/parallel.png) · [底座对比](docs/footprint.png) · [几何与静力估算](concepts/compact_check.py)。当前为概念模型，未完成实机试配。
 

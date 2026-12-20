@@ -11,8 +11,9 @@ OUT = Path(__file__).resolve().parents[1] / 'panel-fit'
 OUT.mkdir(exist_ok=True)
 SEAM = .4
 THICK = 8
-PILOT = 2.0
-KEY = (26, 7, 3)
+WIDTH = {'W': 15, 'K': 7}
+KEY_TYPES = ('W', 'W', 'K', 'W', 'W', 'K')
+FLOOR, LAND, LINK_T = 4.8, 5.4, 2.4
 FIXINGS = [(0, 27, 0), (0, 108, 0), (0, 335.5, 0),
            (-105, 171, 90), (-82, 171, 90), (118, 171, 90)]
 SPLINT = (76, 171, m.degrees(m.atan(.36)))
@@ -61,20 +62,34 @@ def strip(center, width, slope=-.36):
     return cq.Workplane("XY").polyline(pts).close().extrude(.8).val()
 
 
+def joint(w):
+    # The dry link seats directly on two flat lands. Keep the 4 mm
+    # centre strip and a perimeter channel clear of adhesive.
+    link = box(0, 0, 40, w, 0, LINK_T, 1.5)
+    pocket = box(0, 0, 40.5, w+.5, FLOOR, 4, 1.75)
+    return link, pocket.cut(*(box(d, 0, 17, w-2, FLOOR-.1, LAND-FLOOR+.1, 1)
+                              for d in (-10.5, 10.5)))
+
+
+def land_area(w):
+    return 17*(w-2)-(4-m.pi)
+
+
 def assembly():
     base = box(0, 171, 248, 342, r=17)
     windows = (inlet(), heat_window())
     base = base.cut(*windows, *(box(s*120, 54, 44, 140, -1, 10, 12) for s in (-1, 1)))
-    link = box(0, 0, *KEY[:2], 0, KEY[2], 1.5)
-    pocket = box(0, 0, 26.5, 7.5, 4.8, 4, 1.75)
-    for d in (-8.5, 8.5):
-        link = link.cut(pin(d, 0, 2.9, -1, 5))
-        pocket = pocket.fuse(pin(d, 0, PILOT, .8, 5))
-    for pos in FIXINGS:
+    links, pockets, joints = {}, {}, []
+    for kind, w in WIDTH.items():
+        links[kind], pockets[kind] = joint(w)
+    for pos, kind in zip(FIXINGS, KEY_TYPES, strict=True):
+        w, pocket = WIDTH[kind], pockets[kind]
+        joints.append(place(links[kind].translate((0, 0, LAND)), *pos))
         cut = place(pocket, *pos)
         # A pocket may not break into a window, notch or outer edge.
         covered = base.intersect(cut).Volume()
-        expected = box(0, 0, 26.5, 7.5, 0, 3.2, 1.75).Volume()+8*m.pi*(PILOT/2)**2
+        expected = (box(0, 0, 40.5, w+.5, FLOOR, THICK-FLOOR, 1.75).Volume()
+                    - 2*land_area(w)*(LAND-FLOOR))
         assert abs(covered-expected) < .02, (pos, covered, expected)
         base = base.cut(cut)
     panels = {}
@@ -82,8 +97,7 @@ def assembly():
         tile = box(sx*(62+SEAM/4), 171+sy*(85.5+SEAM/4),
                    124-SEAM/2, 171-SEAM/2, -1, 10)
         panels[name] = base.intersect(tile).clean()
-    joints = [place(link.translate((0, 0, 4.8)), *pos) for pos in FIXINGS]
-    return panels, link, joints, windows, pocket
+    return panels, links, joints, windows, pockets
 
 
 def accents(panels):
@@ -132,9 +146,11 @@ def layouts(parts):
         return body.translate((x-dim.xmin, y-dim.ymin, -dim.zmin))
 
     plates = {
-        '00_coupon': [at('Test', 0, 0, 180), at('Test', 23, 0), at('K', 8, 20)],
-        '01_grey': [at('P1', 0, 0), at('S', 139, 90)]
-                   + [at('K', 132, 10+12*j) for j in range(6)],
+        '00_coupon': [at('Test', 0, 0, 180), at('Test', 32, 0), at('K', 9, 21),
+                      at('TestW', 0, 34, 180), at('TestW', 32, 34), at('W', 9, 64)],
+        '01_grey': [at('P1', 0, 0), at('S', 139, 120)]
+                   + [at('W', 132, 6+20*j) for j in range(4)]
+                   + [at('K', 132, 90+12*j) for j in range(2)],
         '02_colour_if_C': [at('P2', 0, 0)],
         '03_grey': [at('P3', 0, 0)],
         '04_grey': [at('P4', 0, 0)],
@@ -157,12 +173,12 @@ def layouts(parts):
 
 
 def run():
-    panels, link, joints, windows, pocket = assembly()
+    panels, links, joints, windows, pockets = assembly()
     splint = box(0, 0, 3.6, 30, 0, 1.6, 1.4)
-    pieces = dict(panels, K=link, S=splint, **accents(panels))
-    # Single-joint coupon. Same nominal pocket, seam and pilot as the panels.
-    unit = box(0, 0, 38, 15).cut(pocket)
-    pieces['Test'] = unit.intersect(box(9.6, 0, 18.8, 20, -1, 10))
+    pieces = dict(panels, **links, S=splint, **accents(panels))
+    for kind, name in [('K', 'Test'), ('W', 'TestW')]:
+        unit = box(0, 0, 54, WIDTH[kind]+9).cut(pockets[kind])
+        pieces[name] = unit.intersect(box(13.5+SEAM/4, 0, 27-SEAM/2, 30, -1, 10))
     brace = place(splint.translate((0, 0, 8)), *SPLINT)
     for window in windows:
         assert brace.distance(window) > .85
@@ -196,19 +212,29 @@ def run():
     for got, expected in zip((check.BoundingBox().xlen,check.BoundingBox().ylen,
                               check.BoundingBox().zlen), (248,342,9.6)):
         assert abs(got-expected) < .01
-    for x, y, angle in FIXINGS:
-        for d in (-8.5, 8.5):
-            px, py = (x+d, y) if not angle else (x, y+d)
-            assert check.intersect(pin(-px, py, 1.9, .81, 8)).Volume() < 1e-4
+    # Re-measure both contact patches below each key in the exported STEP.
+    surface = 0
+    for pos, kind, link in zip(FIXINGS, KEY_TYPES, joints, strict=True):
+        footprint = link.mirror('YZ')
+        assert abs(check.intersect(footprint).Volume()-link.Volume()) < 1e-4
+        for side in (-1, 1):
+            probe = place(box(side*9.75, 0, 19.5, WIDTH[kind]-1, LAND-.05, .05), *pos)
+            area = check.intersect(probe.mirror('YZ')).Volume()/.05
+            assert abs(area-land_area(WIDTH[kind])) < .01, (pos, area)
+            surface += area
+            dry = place(pin(side*1.2, 0, .4, FLOOR+.1, LAND-FLOOR-.2), *pos)
+            assert check.intersect(dry.mirror('YZ')).Volume() < 1e-4
     for window in windows:
         assert check.intersect(window.mirror('YZ')).Volume() < 1e-4
     assert check.intersect(pin(80, 175, 2, 0, 8)).Volume() > 20
     assert check.intersect(pin(-90, 180, 2, 0, 8)).Volume() < 1e-4
     back = lambda p: (-p[0], p[1], -p[2])
     (OUT/'parts.json').write_text(json.dumps(dict(parts=report, keys=list(map(back, FIXINGS)),
+                                                  key_types=KEY_TYPES, key_z=LAND,
+                                                  land_area_mm2=round(surface, 2),
                                                   splint=back(SPLINT)), indent=2)+'\n')
     layouts(pieces)
-    print('Verified: 11 solids, 12 pilot paths, 2 open windows, watertight STLs.')
+    print(f'Verified: 11 solids, 12 lands ({surface:.2f} mm2), 2 open windows, watertight STLs.')
 
 
 if __name__ == '__main__':
