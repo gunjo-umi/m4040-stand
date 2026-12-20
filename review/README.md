@@ -1,4 +1,6 @@
-# A 双斜带 · 光驱侧朝下 · 20° 总装审查
+# A 双窗旧版 · 20° 总装审查
+
+本版未建黑色转轴侧凸起，侧挡与后补包络冲突。请使用 [A2 总装和分盘](../A2-mini/README.md)。
 
 [绿色条 STEP](M4040-A-green.step) · [橙色条 STEP](M4040-A-20deg.step) · [饰板单独审查](../panel-fit/display.step)
 

@@ -1,0 +1,366 @@
+{
+  "00_fit_gray": {
+    "count": 12,
+    "size": [
+      148.0,
+      133.0,
+      12.0
+    ],
+    "triangles": 4188,
+    "min_triangle_mm2": 0.00033136,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 50.256,
+    "edge_margin": 16.0,
+    "parts": {
+      "Head8": {
+        "x": 16.0,
+        "y": 23.5,
+        "size": [
+          24.0,
+          22.0,
+          6.5
+        ]
+      },
+      "Nut8": {
+        "x": 48.0,
+        "y": 23.5,
+        "size": [
+          24.0,
+          22.0,
+          6.5
+        ]
+      },
+      "Head12": {
+        "x": 80.0,
+        "y": 23.5,
+        "size": [
+          32.0,
+          22.0,
+          7.5
+        ]
+      },
+      "Nut12": {
+        "x": 120.0,
+        "y": 23.5,
+        "size": [
+          41.0,
+          22.0,
+          12.0
+        ]
+      },
+      "Tab_L": {
+        "x": 16.0,
+        "y": 54.5,
+        "size": [
+          26.8,
+          24.0,
+          8.0
+        ]
+      },
+      "Tab_R": {
+        "x": 50.0,
+        "y": 54.5,
+        "size": [
+          26.8,
+          24.0,
+          8.0
+        ]
+      },
+      "Sample_W": {
+        "x": 85.0,
+        "y": 54.5,
+        "size": [
+          40.0,
+          15.0,
+          2.4
+        ]
+      },
+      "Mark_test": {
+        "x": 134.0,
+        "y": 54.5,
+        "size": [
+          30.0,
+          40.0,
+          8.0
+        ]
+      },
+      "Brick": {
+        "x": 16.0,
+        "y": 88.5,
+        "size": [
+          81.5,
+          35.5,
+          5.0
+        ]
+      },
+      "Body": {
+        "x": 16.0,
+        "y": 132.5,
+        "size": [
+          33.0,
+          24.0,
+          5.0
+        ]
+      },
+      "Slot": {
+        "x": 58.0,
+        "y": 132.5,
+        "size": [
+          40.8,
+          24.0,
+          5.0
+        ]
+      },
+      "Lid": {
+        "x": 108.0,
+        "y": 132.5,
+        "size": [
+          20.6,
+          24.0,
+          5.0
+        ]
+      }
+    }
+  },
+  "01_green": {
+    "count": 5,
+    "size": [
+      104.8,
+      123.0,
+      0.8
+    ],
+    "triangles": 1664,
+    "min_triangle_mm2": 0.00064954,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 5.812,
+    "edge_margin": 28.5,
+    "parts": {
+      "A_P3_edge": {
+        "x": 37.6,
+        "y": 28.5,
+        "size": [
+          75.0,
+          123.0,
+          0.8
+        ]
+      },
+      "Inlay_L": {
+        "x": 122.6,
+        "y": 28.5,
+        "size": [
+          4.8,
+          39.0,
+          0.8
+        ]
+      },
+      "Inlay_R": {
+        "x": 137.6,
+        "y": 28.5,
+        "size": [
+          4.8,
+          39.0,
+          0.8
+        ]
+      },
+      "A_P4_chevron": {
+        "x": 122.6,
+        "y": 81.5,
+        "size": [
+          16.84,
+          27.84,
+          0.8
+        ]
+      },
+      "Spare_mark": {
+        "x": 122.6,
+        "y": 119.5,
+        "size": [
+          16.84,
+          27.84,
+          0.8
+        ]
+      }
+    }
+  },
+  "02_left": {
+    "count": 1,
+    "size": [
+      147.0,
+      154.5,
+      144.0
+    ],
+    "triangles": 9594,
+    "min_triangle_mm2": 0.00011892,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 277.971,
+    "edge_margin": 12.75,
+    "parts": {
+      "Cradle_L": {
+        "x": 16.5,
+        "y": 12.75,
+        "size": [
+          147.0,
+          154.5,
+          144.0
+        ]
+      }
+    }
+  },
+  "03_right": {
+    "count": 1,
+    "size": [
+      147.0,
+      154.5,
+      140.0
+    ],
+    "triangles": 7672,
+    "min_triangle_mm2": 0.00011895,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 262.066,
+    "edge_margin": 12.75,
+    "parts": {
+      "Cradle_R": {
+        "x": 16.5,
+        "y": 12.75,
+        "size": [
+          147.0,
+          154.5,
+          140.0
+        ]
+      }
+    }
+  },
+  "04_front_L": {
+    "count": 2,
+    "size": [
+      147.0,
+      159.8,
+      25.0
+    ],
+    "triangles": 5298,
+    "min_triangle_mm2": 0.00033085,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 147.93,
+    "edge_margin": 10.1,
+    "parts": {
+      "Arch_L": {
+        "x": 16.5,
+        "y": 10.1,
+        "size": [
+          147.0,
+          52.0,
+          25.0
+        ]
+      },
+      "P3": {
+        "x": 16.5,
+        "y": 72.1,
+        "size": [
+          123.0,
+          97.8,
+          8.0
+        ]
+      }
+    }
+  },
+  "05_front_R": {
+    "count": 4,
+    "size": [
+      148.0,
+      134.0,
+      25.0
+    ],
+    "triangles": 5750,
+    "min_triangle_mm2": 0.00033058,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 130.51,
+    "edge_margin": 16.0,
+    "parts": {
+      "Arch_R": {
+        "x": 16.0,
+        "y": 23.0,
+        "size": [
+          147.0,
+          52.0,
+          25.0
+        ]
+      },
+      "P4": {
+        "x": 16.0,
+        "y": 86.0,
+        "size": [
+          97.8,
+          71.0,
+          8.0
+        ]
+      },
+      "W_01": {
+        "x": 124.0,
+        "y": 86.0,
+        "size": [
+          40.0,
+          15.0,
+          2.4
+        ]
+      },
+      "W_02": {
+        "x": 124.0,
+        "y": 113.0,
+        "size": [
+          40.0,
+          15.0,
+          2.4
+        ]
+      }
+    }
+  },
+  "06_power": {
+    "count": 3,
+    "size": [
+      155.999,
+      160.0,
+      37.5
+    ],
+    "triangles": 19224,
+    "min_triangle_mm2": 6.791e-05,
+    "reversed_normals": 0,
+    "boundary_or_nonmanifold": 0,
+    "volume_cm3": 162.577,
+    "edge_margin": 10.0,
+    "parts": {
+      "Cage": {
+        "x": 12.0,
+        "y": 10.0,
+        "size": [
+          81.0,
+          160.0,
+          37.5
+        ]
+      },
+      "Spool_Bottom": {
+        "x": 104.0,
+        "y": 19.0,
+        "size": [
+          64.0,
+          64.0,
+          26.0
+        ]
+      },
+      "Spool_Top": {
+        "x": 104.0,
+        "y": 97.0,
+        "size": [
+          64.0,
+          64.0,
+          26.0
+        ]
+      }
+    }
+  }
+}

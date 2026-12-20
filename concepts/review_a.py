@@ -51,7 +51,7 @@ def arch_half():
     return arch.fuse(*ribs).clean().cut(box(109.5, -39.5, 36.4, 24.4, 3.8, 1, 2.2))
 
 
-def frame():
+def frame(open_top=False, raw=False):
     base = cq.Assembly(name='02_Frame_REVIEW')
     trim = cq.Assembly(name='03_Pads_and_inlays_REVIEW')
     arch = arch_half()
@@ -72,6 +72,15 @@ def frame():
             # edge has only 0.5 mm over the bearing near the hinge.
             seat = seat.cut(box(-103, 34.5, 55, 20, 27, 5))
             back = front(stop, 25.4+depth/2, 85.5, 19, depth, 117, 7)
+        pad_z, pad_h, inlay_z = 89, 108, 114
+        if open_top and s < 0:
+            # Keep the lateral locating toe below the projecting hinge.
+            wing = wing.cut(box(-128, 10, 14, 30, 49, 100))
+        if open_top and s > 0:
+            # Retain the tall outside return, but lower the hot-side faces.
+            post = front(112, -19, 69, 24, 11, 78, 9)
+            back = front(stop, 25.4+depth/2, 69, 19, depth, 78, 7)
+            pad_z, pad_h, inlay_z = 69, 68, 76
         # Small guides on the bearing cradle the 8 mm fascia at its lower edge.
         lips = [box(s*87, y, 13, 2, 29, 5, .8) for y in (-14, -2.7)]
         if s < 0:
@@ -79,16 +88,19 @@ def frame():
         else:
             heel = box(72, 101, 69, 58, 4, 11, 9).fuse(box(59, 90, 68, 78, 15, 4, 4))
         body = profile(rail, 4, 12.5).fuse(heel, seat, post, wing, back, *lips).clean()
-        body = body.cut(front(s*112, -24.2, 114, 5.2, 1, 39.4, 2.2),
-                        front(s*112, -13.8, 89, 16.4, 1, 108.4, 7.2),
-                        front(stop, 25.6, 89, 15.4, .8, 106.4, 7.2),
+        if raw:  # Manufacturing variant cuts its own pad seats and assembly holes.
+            add(base, 'Cradle_'+end, body)
+            continue
+        body = body.cut(front(s*112, -24.2, inlay_z, 5.2, 1, 39.4, 2.2),
+                        front(s*112, -13.8, pad_z, 16.4, 1, pad_h+.4, 7.2),
+                        front(stop, 25.6, pad_z, 15.4, .8, pad_h-1.6, 7.2),
                         box(rear, 114, 38.4, 27.4, 3.8, 1, 2.2))
         add(base, 'Cradle_'+end, body)
         add(trim, 'Front_grip_'+end, box(109.5*s, -39.5, 36, 24, 0, 4.8, 2), RUBBER)
         add(trim, 'Rear_grip_'+end, box(rear, 114, 38, 27, 0, 4.8, 2), RUBBER)
-        add(trim, 'Front_pad_'+end, front(112*s, -7.15, 89, 16, 14.3, 108, 7), RUBBER)
-        add(trim, 'Rear_pad_'+end, front(stop, 25, 89, 15, 2, 106, 7), RUBBER)
-        add(trim, 'Inlay_'+end, front(112*s, -24.1, 114, 4.8, .8, 39, 2), ORANGE)
+        add(trim, 'Front_pad_'+end, front(112*s, -7.15, pad_z, 16, 14.3, pad_h, 7), RUBBER)
+        add(trim, 'Rear_pad_'+end, front(stop, 25, pad_z, 15, 2, pad_h-2, 7), RUBBER)
+        add(trim, 'Inlay_'+end, front(112*s, -24.1, inlay_z, 4.8, .8, 39, 2), ORANGE)
     tie = [(-54,85),(-20,70),(-10,68),(8,68),(18,70),(37.5,79.5),
            (37.5,102),(11,90),(4,89),(-8,89),(-17,91),(-54,108)]
     add(base, 'Rear_tie', profile(tie, 4, 11))
@@ -236,11 +248,11 @@ def parts(asm):
     return out
 
 
-def verify(source):
+def verify(source, target=TARGET, open_top=False):
     expected = parts(source)
-    loaded = cq.Assembly.importStep(str(TARGET))
+    loaded = cq.Assembly.importStep(str(target))
     got = parts(loaded)
-    assert got.keys() == expected.keys() and len(got) == 49
+    assert got.keys() == expected.keys() and len(got) == (41 if open_top else 49)
     assert {n.name for n in source.children} == {n.name for n in loaded.children}
     for name, (obj, color) in got.items():
         orig, rgb = expected[name]
@@ -267,18 +279,19 @@ def verify(source):
     assert insertion.distance(shapes['Cage']) > 1.74
     assert abs(shapes['DC_1740_REF'].Volume()/(m.pi*WIRE_R**2)-CORD) < .01
     sweep = cq.Solid.makeCylinder(9,110,(-232,PLUG_Y,PLUG_Z),(1,0,0))
-    for name in ('Cradle_L','Cage','Lid_REF','P1','Top_guide','Top_retainer'):
+    for name in ('Cradle_L','Cage','Lid_REF','P3' if open_top else 'P1','Top_guide','Top_retainer'):
         assert shapes[name].intersect(sweep).Volume() < .001, name
-    for a, b, clearance in [('Cage','Lid_REF',6), ('S','Chassis_REF',4),
-                            ('Inner_pad','Lid_REF',.8), ('Outer_pad','Lid_REF',.8),
-                            ('P1','Chassis_REF',4),
-                            ('P1','P2',.4), ('P1','P3',.4)]:
+    checks = [('Cage','Lid_REF',6), ('Inner_pad','Lid_REF',.8), ('Outer_pad','Lid_REF',.8),
+              ('P3','P4',.4), ('P3','Chassis_REF',4)]
+    if not open_top:
+        checks += [('S','Chassis_REF',4), ('P1','Chassis_REF',4), ('P1','P2',.4), ('P1','P3',.4)]
+    for a, b, clearance in checks:
         gap = shapes[a].distance(shapes[b])
         assert abs(gap-clearance) < .001, (a,b,gap)
     hinge_clearance = shapes['Cradle_L'].distance(shapes['Lid_REF'])
     assert hinge_clearance > 3, hinge_clearance
     print('Lid to left cradle (mm):', round(hinge_clearance, 3))
-    for tile in ('P1', 'P3'):
+    for tile in (('P3',) if open_top else ('P1', 'P3')):
         for width in (1, 2):
             overlay = shapes[f'A_{tile}_{width}']
             contact = overlay.translate((0, .1, 0)).intersect(shapes[tile]).Volume()
@@ -290,7 +303,7 @@ def verify(source):
     for node in loaded.objects.values():
         if node.name.startswith(('A_P','Inlay_')):
             node.color = GREEN
-    green_file = TARGET.with_name('M4040-A-green.step')
+    green_file = target.with_name('M4040-A-green.step')
     loaded.export(str(green_file))
     recolored = parts(cq.Assembly.importStep(str(green_file)))
     assert recolored.keys() == got.keys()

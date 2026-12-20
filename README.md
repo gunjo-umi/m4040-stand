@@ -1,13 +1,13 @@
 # Dell Inspiron M4040 3D打印散热架数据表
 整理 2026-12-20，来源见文末
 
-**当前只推进 A 双斜带。** [绿色总装 STEP](review/M4040-A-green.step) · [橙绿对比](docs/A-stripes.png) · [绕线细节](docs/A-cable.png) · [橙色总装 STEP](review/M4040-A-20deg.step) · [装配树与净距](review/README.md) · [A 饰板 STEP](panel-fit/display.step) · [B、C、D 归档](archive/BCD/README.md)
+**当前版 A2 绿色小箭头，20° 固定角，首件试装。** [总装 STEP](A2-mini/M4040-A2-mini.step) · [分盘与装配](A2-mini/README.md) · [A1 mini 七盘](A2-mini/plates/) · [材料表](A2-mini/BOM.csv) · [B、C、D 归档](archive/BCD/README.md)
 
-![总装 STEP 正反面](docs/A-review.png)
+![A2 总装 STEP 正反面](A2-mini/review.png)
 
-[展示面 495 胶粘试配包](panel-fit/README.md)含 A1 mini 分件 STL 和两种接头试片。背面无螺钉。[胶台近照](docs/panel-bond.png) · [背面拼装](docs/panel-joints.png)。托架和电源仓仍在总装审查阶段。
+实机黑色转轴侧外壳横向凸出约 16 mm，厚度无明显变化。A2 已调整两边托臂和饰板，补齐底架、电源仓与绕线筒连接。先打 [00 试配盘](A2-mini/plates/00_fit_gray/00_fit_gray.stl)。[造型研究](review/A-open/README.md)、[旧总装](review/README.md)和[旧四分件](panel-fit/README.md)仅供对比。
 
-当前选用 [3 号拱形底座与双开窗饰板](docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[正反面](docs/compact.png) · [三档俯视图](docs/parallel.png) · [底座对比](docs/footprint.png) · [几何与静力估算](concepts/compact_check.py)。当前为概念模型，未完成实机试配。
+沿用 [3 号拱形底座](docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[绕线细节](docs/A-cable.png) · [原三档俯视图](docs/parallel.png) · [底座对比](docs/footprint.png) · [早期几何与静力估算](concepts/compact_check.py)。当前为审查模型，未完成实机试配。
 
 ## 已确认（官方规格）
 - 整机：342.0 (宽) × 244.0 (深) × 31.52–34.68 mm (厚，前薄后厚楔形)
@@ -23,7 +23,7 @@
 - 右侧：音频出、音频入、光驱、USB×2。电源口在转轴后缘，光驱侧朝下时从上部水平插拔，见[戴尔接口图](https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-14-amd-m4040_setup%20guide_no-no.pdf#page=2)
 
 ## 热分布（iFixit N4050拆机图，同模具）
-- 本机触摸观察：左 Ctrl 周边较大范围发热。当前竖放方向下对应展示面右上区域，该区整块开窗。热区边界、底壳温度和具体热源尚未测定。
+- 用户实机触摸发现左 Ctrl 周边发热。底壳高温区包括追加照片中黄框内整片区域。按[估算范围](review/A-open/A-heat.png)留空，未实测温度。
 - 风扇：左后角，出风口在左侧后部
 - CPU散热片：中左部，单铜管连到左后风扇
 - 热区：左后四分之一最热；内存中部次之
