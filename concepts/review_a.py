@@ -1,12 +1,13 @@
 """A, 20 degrees. Rebuild panel.py first. All dimensions in mm, desk at Z=0."""
 from itertools import combinations
+import math as m
 import json
 from pathlib import Path
 import sys
 
 import cadquery as cq
 from compact_check import HINGE, tray_position
-from panel import OUT, GREY, ORANGE, box, place
+from panel import OUT, GREY, ORANGE, GREEN, box, place
 
 TARGET = OUT.parent / 'review' / 'M4040-A-20deg.step'
 RUBBER = cq.Color(.23, .24, .25, 1, True)
@@ -47,7 +48,7 @@ def arch_half():
             .radiusArc((133, 12), -8).lineTo(133, 14)
             .radiusArc((118, 29), -15).lineTo(0, 29).close().extrude(31).val())
     ribs = [front(x, -53, 16.5, 2.6, 2, 12, 1) for x in (100, 105, 110, 115)]
-    return arch.fuse(*ribs).clean()
+    return arch.fuse(*ribs).clean().cut(box(109.5, -39.5, 36.4, 24.4, 3.8, 1, 2.2))
 
 
 def frame():
@@ -78,12 +79,16 @@ def frame():
         else:
             heel = box(72, 101, 69, 58, 4, 11, 9).fuse(box(59, 90, 68, 78, 15, 4, 4))
         body = profile(rail, 4, 12.5).fuse(heel, seat, post, wing, back, *lips).clean()
+        body = body.cut(front(s*112, -24.2, 114, 5.2, 1, 39.4, 2.2),
+                        front(s*112, -13.8, 89, 16.4, 1, 108.4, 7.2),
+                        front(stop, 25.6, 89, 15.4, .8, 106.4, 7.2),
+                        box(rear, 114, 38.4, 27.4, 3.8, 1, 2.2))
         add(base, 'Cradle_'+end, body)
-        add(trim, 'Front_grip_'+end, box(108*s, -39.5, 42, 25, 0, 4, 2), RUBBER)
-        add(trim, 'Rear_grip_'+end, box(rear, 114, 38, 27, 0, 4, 2), RUBBER)
-        add(trim, 'Front_pad_'+end, front(112*s, -6.75, 89, 16, 13.5, 108, 7), RUBBER)
-        add(trim, 'Rear_pad_'+end, front(stop, 24.7, 89, 15, 1.4, 106, 7), RUBBER)
-        add(trim, 'Inlay_'+end, front(112*s, -24.9, 114, 4.8, .8, 39, 2), ORANGE)
+        add(trim, 'Front_grip_'+end, box(109.5*s, -39.5, 36, 24, 0, 4.8, 2), RUBBER)
+        add(trim, 'Rear_grip_'+end, box(rear, 114, 38, 27, 0, 4.8, 2), RUBBER)
+        add(trim, 'Front_pad_'+end, front(112*s, -7.15, 89, 16, 14.3, 108, 7), RUBBER)
+        add(trim, 'Rear_pad_'+end, front(stop, 25, 89, 15, 2, 106, 7), RUBBER)
+        add(trim, 'Inlay_'+end, front(112*s, -24.1, 114, 4.8, .8, 39, 2), ORANGE)
     tie = [(-54,85),(-20,70),(-10,68),(8,68),(18,70),(37.5,79.5),
            (37.5,102),(11,90),(4,89),(-8,89),(-17,91),(-54,108)]
     add(base, 'Rear_tie', profile(tie, 4, 11))
@@ -98,38 +103,119 @@ def selector():
     group = cq.Assembly(name='04_Lid_stop_20deg_REVIEW')
     add(group, 'Shoe', hinged(box(202, 0, 38, 28, 19, 6, 3)), ORANGE)
     for s, side in [(-1, 'Inner'), (1, 'Outer')]:
-        add(group, side+'_jaw', hinged(box(202, 10.7*s, 24, 6, 25, 13.5, 2)))
-        add(group, side+'_pad', hinged(front(202, 7*s, 32, 21, 1.4, 11, 2)), RUBBER)
+        jaw = box(202, 10.7*s, 24, 6, 25, 13.5, 2)
+        jaw = jaw.cut(front(202, 7.9*s, 32, 21.4, .8, 11.4, 2.2))
+        add(group, side+'_jaw', hinged(jaw))
+        add(group, side+'_pad', hinged(front(202, 7.3*s, 32, 21, 2, 11, 2)), RUBBER)
     return group
+
+
+# Measurements in mm. Locations of both cable entries are photo estimates.
+BASE_Z, AC_Z = 65, 225
+PLUG_Z, PLUG_X, PLUG_Y = 346, -177, 12
+CORD, WIRE_R = 1740, 2.6
+RAD, LOW, Y0, PITCH = 27.5, 85, 8.3, 6.6
+BRICK_Y, EXIT_X = -11.75, 17
+CABLE_COLOR = cq.Color(.12, .125, .13, 1, True)
+
+
+def world(x, y, z):
+    a = m.radians(ANGLE)
+    tx, ty = tray_position(ANGLE)
+    return cq.Vector(tx+x*m.cos(a)-y*m.sin(a), ty+x*m.sin(a)+y*m.cos(a), z)
+
+
+def cable():
+    # Build one uninterrupted wire from the brick to the computer bend.
+    # First turn runs underneath the brick, outside the rear winding posts.
+    start = world(EXIT_X, BRICK_Y, BASE_Z)
+    p = world(EXIT_X, BRICK_Y, 49)
+    q = world(-RAD, Y0, 49)
+    mid = (p+q)*.5 + cq.Vector(0, 0, -(p-q).Length/2)
+    bottom = world(-RAD, Y0, LOW)
+    line, arc = cq.Edge.makeLine, cq.Edge.makeThreePointArc
+    entry = [line(start,p), arc(p,mid,q), line(q,bottom)]
+    # Last tangent travels up the outside of the spool. Leave a straight
+    # run for the ferrite before the laptop end turns horizontally.
+    end = world(-RAD, Y0+3*PITCH, LOW)
+    turn = 30
+    run = [end, cq.Vector(end.x,end.y,225), cq.Vector(-210,end.y,225),
+           cq.Vector(-210,PLUG_Y,225), cq.Vector(-210,PLUG_Y,PLUG_Z),
+           cq.Vector(PLUG_X,PLUG_Y,PLUG_Z)]
+    tail = []
+    last = end
+    for a,b,c in zip(run,run[1:],run[2:]):
+        u, v = (a-b).normalized(), (c-b).normalized()
+        first, second = b+u*turn, b+v*turn
+        center = b+(u+v)*turn
+        tail += [line(last,first), arc(first,center-(u+v).normalized()*turn,second)]
+        last = second
+    tail.append(line(last,run[-1]))
+    reserve = sum(e.Length() for e in entry+tail)
+    lower_r = m.hypot(RAD,PITCH/2)
+    high = LOW + (CORD-reserve-3*m.pi*(RAD+lower_r))/6
+    assert 180 < high < 204, high
+    turns = []
+    for j in range(3):
+        y = Y0+j*PITCH
+        a, b = world(-RAD,y,LOW), world(-RAD,y,high)
+        c, d = world(RAD,y,high), world(RAD,y,LOW)
+        turns += [line(a,b), arc(b,world(0,y,high+RAD),c), line(c,d),
+                  arc(d,world(0,y+PITCH/2,LOW-lower_r),world(-RAD,y+PITCH,LOW))]
+    route = cq.Wire.assembleEdges(entry+turns+tail)
+    assert abs(route.Length()-CORD) < .001
+    wire = (cq.Workplane('XY', origin=start.toTuple()).circle(WIRE_R)
+            .sweep(route, isFrenet=True).val())
+    print('DC entry, stored, tail (mm)', [round(sum(e.Length() for e in seq),2)
+          for seq in (entry,turns,tail)], 'upper axis', round(high,2),
+          'first radius', round((p-q).Length/2,2))
+    return wire, high
 
 
 def power(ref):
     dock = cq.Assembly(name='05_Power_REVIEW')
+    routing = cq.Assembly(name='07_Cable_REVIEW')
+    wire, high = cable()
 
     def mounted(part):
         return place(part, *tray_position(ANGLE), ANGLE)
 
-    shoe = box(0, 0, 81, 57, 17, 5, 3)
+    # Tie the two feet together behind the lower cable turn.
+    foundation = box(0, 10, 79, 12, 17, 5, 2)
     for s in (-1, 1):
-        shoe = shoe.fuse(box(37.5*s, 0, 5, 50, 22, 23, 2),
-                         box(26*s, 0, 24, 53, 42, 8, 3))
-    add(dock, 'Dock', mounted(shoe.clean()))
-    # Open cage with 70 x 45 mm clear section and separate top keepers.
+        foot = box(32*s, -11.75, 16, 33.5, 17, 5, 2)
+        riser = box(37*s, -11.75, 6, 32, 21, BASE_Z-22, 2)
+        ledge = box(32*s, -11.75, 16, 33.5, BASE_Z-6, 6, 2)
+        foundation = foundation.fuse(foot, riser, ledge)
+    add(dock, 'Dock_U', mounted(foundation.clean()))
+    # Open end and loose-fitting rails tolerate the irregular AC shoulder.
     cage = []
     for s in (-1, 1):
-        cage.append(box(s*37.5, 0, 5, 54, 50, 150, 2))
-        for z in (50, 187):
-            cage.append(box(0, 25.5*s, 78, 6, z, 13, 2))
-        add(dock, 'Keeper_'+('L' if s < 0 else 'R'),
-            mounted(box(26*s, 0, 12, 56, 200, 5, 2)), ORANGE)
-    for x in (-28,-20,-12,-4,4,12,20,28):
-        cage.append(box(x, -25, 4, 4, 60, 130, 1.6))
-        cage.append(box(x, 25, 4, 4, 60, 130, 1.6))
+        cage.append(box(38.375*s, BRICK_Y, 3.25, 33.5, BASE_Z, 152, 1))
+        for y in (-27, 3.5):
+            for z in (BASE_Z, 195):
+                cage.append(box(0,y,78,3,z,14,1))
+            cage.append(box(26*s,y,5,3,69,137,1))
+    for z in (LOW,high):
+        cage.append(box(0,3.5,78,3,z-7,14,1))
     add(dock, 'Cage', mounted(cage[0].fuse(*cage[1:]).clean()))
-    add(ref, 'Adapter_62x31x130_REF', mounted(front(0, 0, 115, 62, 31, 130, 6)), CASE)
-    add(ref, 'AC_REF', mounted(box(0, 0, 22, 16, 180, 33, 3)), RUBBER)
-    add(ref, 'DC_REF', mounted(box(0, 0, 11, 10, 36, 14, 2)), RUBBER)
-    return dock
+    for z, tag in [(LOW,'Bottom'), (high,'Top')]:
+        def drum(radius, y, depth):
+            return cq.Solid.makeCylinder(radius, depth, (0,y,z), (0,1,0))
+        hub = drum(24.4,5,27).cut(drum(20.8,4,29))
+        add(routing, tag+'_guide', mounted(hub))
+        lip = drum(32,32,3).cut(drum(20.8,31,5))
+        add(routing, tag+'_retainer', mounted(lip))
+    # Conservative maximum cuboid, actual housing has a narrower waist.
+    add(ref,'Adapter_70x23p5x160_REF',mounted(box(0, BRICK_Y, 70, 23.5, BASE_Z, 160)),CASE)
+    add(ref,'AC_REF',mounted(box(0, BRICK_Y, 26, 19, AC_Z, 44, 3)),RUBBER)
+    add(ref,'AC_drop_REF',mounted(cq.Solid.makeCylinder(3.5,75,(0,BRICK_Y,AC_Z+44))),CABLE_COLOR)
+    add(routing,'DC_1740_REF',wire,CABLE_COLOR)
+    plug = cq.Solid.makeCylinder(6,55,(PLUG_X, PLUG_Y, PLUG_Z),(1,0,0))
+    add(routing,'Laptop_plug_55_REF',plug,RUBBER)
+    ring = cq.Solid.makeCylinder(8,36,(-210,PLUG_Y,268))
+    add(routing,'Ferrite_REF',ring.cut(cq.Solid.makeCylinder(3,38,(-210,PLUG_Y,267))),RUBBER)
+    return dock, routing
 
 
 def make():
@@ -137,7 +223,8 @@ def make():
     ref = cq.Assembly(name='06_Equipment_REF')
     add(ref, 'Chassis_REF', front(0, 12, 201, 244, 24, 342, 14), CASE)
     add(ref, 'Lid_REF', hinged(front(121, 0, 201, 242, 11, 341, 13)), RED)
-    for group in (fascia(), *frame(), selector(), power(ref), ref):
+    dock, routing = power(ref)
+    for group in (fascia(), *frame(), selector(), dock, ref, routing):
         full.add(group)
     return full
 
@@ -153,7 +240,7 @@ def verify(source):
     expected = parts(source)
     loaded = cq.Assembly.importStep(str(TARGET))
     got = parts(loaded)
-    assert got.keys() == expected.keys() and len(got) == 44
+    assert got.keys() == expected.keys() and len(got) == 49
     assert {n.name for n in source.children} == {n.name for n in loaded.children}
     for name, (obj, color) in got.items():
         orig, rgb = expected[name]
@@ -172,7 +259,17 @@ def verify(source):
         if volume > .001:
             clashes.append((a,b,round(volume, 4)))
     assert not clashes, clashes
-    for a, b, clearance in [('Cage','Lid_REF',6), ('S','Chassis_REF',2.4),
+    contact = shapes['Dock_U'].translate((0,0,-.05)).intersect(shapes['Cradle_L']).Volume()/.05
+    assert contact > 850, contact
+    print('Dock support, mm2:', round(contact,1))
+    # Check the vertical insertion path with the full rectangular envelope.
+    insertion = place(box(0,BRICK_Y,70,23.5,BASE_Z,330), *tray_position(ANGLE), ANGLE)
+    assert insertion.distance(shapes['Cage']) > 1.74
+    assert abs(shapes['DC_1740_REF'].Volume()/(m.pi*WIRE_R**2)-CORD) < .01
+    sweep = cq.Solid.makeCylinder(9,110,(-232,PLUG_Y,PLUG_Z),(1,0,0))
+    for name in ('Cradle_L','Cage','Lid_REF','P1','Top_guide','Top_retainer'):
+        assert shapes[name].intersect(sweep).Volume() < .001, name
+    for a, b, clearance in [('Cage','Lid_REF',6), ('S','Chassis_REF',4),
                             ('Inner_pad','Lid_REF',.8), ('Outer_pad','Lid_REF',.8),
                             ('P1','Chassis_REF',4),
                             ('P1','P2',.4), ('P1','P3',.4)]:
@@ -190,6 +287,18 @@ def verify(source):
     print('Groups:', [(g.name,len(g.children)) for g in loaded.children])
     print('STEP:', len(got), 'named solids, no volumetric clashes, mm:',
           [round(v, 3) for v in (bb.xlen, bb.ylen, bb.zlen)])
+    for node in loaded.objects.values():
+        if node.name.startswith(('A_P','Inlay_')):
+            node.color = GREEN
+    green_file = TARGET.with_name('M4040-A-green.step')
+    loaded.export(str(green_file))
+    recolored = parts(cq.Assembly.importStep(str(green_file)))
+    assert recolored.keys() == got.keys()
+    for name, (body, color) in recolored.items():
+        assert body.isValid() and abs(body.Volume()-got[name][0].Volume()) < .02
+        assert (body.Center()-got[name][0].Center()).Length < .001
+        rgb = GREEN.toTuple() if name.startswith(('A_P','Inlay_')) else got[name][1]
+        assert max(abs(a-b) for a,b in zip(color,rgb)) < .001, name
     return got
 
 

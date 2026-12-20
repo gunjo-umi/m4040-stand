@@ -40,16 +40,22 @@ def mesh(name, color, shift=(0, 0, 0), rotation=0):
 def assembly(path):
     data = json.loads(path.read_text())
     finishes = {}
-    for i, x, angle in [(1, -.189, -22), (2, .199, 142)]:
+    green = b.material('Green A', (.135, .52, .365))
+    for i, x, angle in [(1, -.153, -22), (2, .166, 142), (3, .245, -22),
+                        (4, -.181, -22), (8, -.178, 126)]:
         b.group = b.link(f'Arch-{i}', None)
         b.group.location.x = x
         b.group.rotation_euler.z = math.radians(angle)
         for name, (rgb, vertices, triangles) in data.items():
+            if i == 8 and not name.startswith(('Dock_', 'Cage', 'Bottom_', 'Top_',
+                                               'Adapter_', 'AC_', 'DC_', 'Ferrite', 'Laptop_plug')):
+                continue
             if tuple(rgb) not in finishes:
                 finishes[tuple(rgb)] = b.material(name, rgb)
             geometry = bpy.data.meshes.new(name)
             geometry.from_pydata([tuple(a/1000 for a in p) for p in vertices], [], triangles)
-            geometry.materials.append(finishes[tuple(rgb)])
+            accent = name.startswith(('A_P', 'Inlay_'))
+            geometry.materials.append(green if i in (3,4) and accent else finishes[tuple(rgb)])
             b.link(name, geometry)
         b.group = None
 
@@ -76,7 +82,7 @@ for j, spread in ((5, 23), (6, 0)):
             y += spread*(1 if y > 171 else -1) if not angle else 0
         mesh(kind, graphite, (x, y, 0 if spread else data['key_z']), angle)
     x, y, angle = data['splint']
-    mesh('S', graphite, (x-spread, y, 0 if spread else 8), angle)
+    mesh('S', graphite, (x-spread, y, 0 if spread else data['splint_z']), angle)
     b.group = None
 
 b.group = b.link('Arch-7', None)
@@ -89,8 +95,12 @@ b.group = None
 if __name__ == '__main__':
     if '--' in sys.argv:
         assembly(Path(sys.argv[sys.argv.index('--')+1]))
-        compact.render('A-review.png', (1, 2), 1920, 1110, .831,
+        compact.render('A-review.png', (4, 2), 1920, 1110, .882,
                        (0, -2, .69), (0, .02, .185))
+        compact.render('A-stripes.png', (1, 3), 1920, 1110, .834,
+                       (0, -2, .55), (0, .02, .185))
+        compact.render('A-cable.png', (8,), 1100, 1440, .4,
+                       (-.24, -2, .45), (-.15, -.15, .184))
     compact.render('panel-joints.png', (5, 6), 1680, 1060, .69,
                    (0, .064, 2), (0, .171, 0))
     compact.render('panel-bond.png', (7,), 1560, 700, .130,

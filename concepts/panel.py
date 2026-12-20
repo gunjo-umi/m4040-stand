@@ -19,6 +19,7 @@ FIXINGS = [(0, 27, 0), (0, 108, 0), (0, 335.5, 0),
 SPLINT = (76, 171, m.degrees(m.atan(.36)))
 GREY = cq.Color(.55, .57, .58, 1, True)
 ORANGE = cq.Color(.99, .39, .07, 1, True)
+GREEN = cq.Color(.135, .52, .365, 1, True)
 LINK = cq.Color(.32, .35, .37, 1, True)
 
 
@@ -59,10 +60,11 @@ def heat_window():
             .threePointArc((96, 155), (112, 171)).close().extrude(10).val())
 
 
-def strip(center, width, slope=-.36):
+def strip(center, width, slope=-.36, gap=0):
+    width += 2*gap*m.hypot(1, slope)
     pts = [(center+sign*width/2+slope*(y-171), y)
            for y, sign in ((-10, -1), (-10, 1), (360, 1), (360, -1))]
-    return cq.Workplane("XY").polyline(pts).close().extrude(.8).val()
+    return cq.Workplane("XY", origin=(0, 0, -.1 if gap else 0)).polyline(pts).close().extrude(.9 if gap else .8).val()
 
 
 def joint(w):
@@ -104,10 +106,15 @@ def assembly():
 
 
 def accents(panels):
-    # Keep the broad band first on both tiles, including across the seam.
-    return {f'A_{tile}_{i}': panels[tile].intersect(strip(center, width)).Solids()[0]
-            for tile in ('P1', 'P3')
-            for i, (center, width) in enumerate(((-93, 23), (-74, 4)), 1)}
+    # Trim to the outside edge, with normal clearance on the two long sides.
+    bands = {}
+    for tile in ('P1', 'P3'):
+        for i, (center, width) in enumerate(((-93, 23), (-74, 4)), 1):
+            part = panels[tile].intersect(strip(center, width))
+            assert len(part.Solids()) == 1
+            bands[f'A_{tile}_{i}'] = part.Solids()[0]
+            panels[tile] = panels[tile].cut(strip(center, width, gap=.2)).clean()
+    return bands
 
 
 def stl_check(file):
@@ -168,17 +175,19 @@ def run():
     panels, links, joints, windows, pockets = assembly()
     splint = box(0, 0, 3.6, 30, 0, 1.6, 1.4)
     bands = accents(panels)
+    pocket = place(box(0, 0, 4, 30.4, 6.4, 2, 1.6), *SPLINT)
+    brace = place(splint.translate((0, 0, 6.4)), *SPLINT)
+    for key in ('P2', 'P4'):
+        panels[key] = panels[key].cut(pocket).clean()
+        assert brace.translate((0, 0, -.1)).intersect(panels[key]).Volume() > 4.8
     pieces = dict(panels, **links, S=splint, **bands)
     for kind, name in [('K', 'Test'), ('W', 'TestW')]:
         unit = box(0, 0, 54, WIDTH[kind]+9).cut(pockets[kind])
         pieces[name] = unit.intersect(box(13.5+SEAM/4, 0, 27-SEAM/2, 30, -1, 10))
-    brace = place(splint.translate((0, 0, 8)), *SPLINT)
     for window in windows:
         assert brace.distance(window) > .85
-    for key in ('P2', 'P4'):
-        assert brace.translate((0, 0, -.1)).intersect(panels[key]).Volume() > 4.8
-    overlays = {name: obj.translate((0, 0, -.8)) for name, obj in bands.items()}
-    group = list(panels.values()) + joints + [brace] + list(overlays.values())
+        assert pocket.distance(window) > .60
+    group = list(panels.values()) + joints + [brace] + list(bands.values())
     for i, part in enumerate(group):
         for other in group[:i]+list(windows):
             assert part.intersect(other).Volume() < 1e-4
@@ -205,14 +214,14 @@ def run():
     for i, (kind, part) in enumerate(zip(KEY_TYPES, joints), 1):
         display.add(part.mirror('YZ'), name=f'{kind}_{i:02}', color=LINK)
     display.add(brace.mirror('YZ'), name='S', color=LINK)
-    for name, part in overlays.items():
+    for name, part in bands.items():
         display.add(part.mirror('YZ'), name=name, color=ORANGE)
     display.export(str(step))
     check = cq.importers.importStep(str(step)).val()
     assert len(check.Solids()) == 15 and check.isValid()
     assert abs(check.Volume()-sum(p.Volume() for p in group)) < .1
     for got, expected in zip((check.BoundingBox().xlen,check.BoundingBox().ylen,
-                              check.BoundingBox().zlen), (248,342,10.4)):
+                              check.BoundingBox().zlen), (248,342,8)):
         assert abs(got-expected) < .01
     # Re-measure both contact patches below each key in the exported STEP.
     surface = 0
@@ -234,7 +243,7 @@ def run():
     (OUT/'parts.json').write_text(json.dumps(dict(parts=report, keys=list(map(back, FIXINGS)),
                                                   key_types=KEY_TYPES, key_z=LAND,
                                                   land_area_mm2=round(surface, 2),
-                                                  splint=back(SPLINT)), indent=2)+'\n')
+                                                  splint=back(SPLINT), splint_z=6.4), indent=2)+'\n')
     layouts(pieces)
     print(f'Verified: 15 solids, 12 lands ({surface:.2f} mm2), 2 open windows, watertight STLs.')
 
