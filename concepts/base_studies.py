@@ -33,6 +33,7 @@ def sweep(name, path, center, depth, plane, edge, finish=grey):
     ob = b.link(name, mesh)
     ob.location = Vector(center)/1000
     b.soften(ob, edge)
+    return ob
 
 
 def deck(name, x, y, z, w, d, h, radius, edge, finish=grey):
@@ -44,14 +45,15 @@ def arc(x, z, r, start, end, count=12):
     return [(x+r*m.cos(t), z+r*m.sin(t)) for t in angles]
 
 
-def rails(style):
+def rails(style, compact=False):
     # Four contact patches stay inside the original 266 x 210 footprint.
     for s in (-1, 1):
         x = 108*s
-        for y in (-48, 128):
+        for y in (() if compact else (-48, 128)):
             narrow = style == 2 and y < 0
             plate('Grip', 115*s if narrow else x, y, 2, 28 if narrow else 42, 28, 4, 1.5, rubber, .75)
-        deck('Rear skid', x, 81, 10, 50, 128, 13, 10, 3)
+        if not compact:
+            deck('Rear skid', x, 81, 10, 50, 128, 13, 10, 3)
         deck('Bearing', 103*s, 2, 21, 50, 69, 18, 7, 2)
         depth = 5 if s < 0 else 13
         stop_x = -81 if s < 0 else 87
@@ -71,8 +73,9 @@ def rails(style):
             plate('Side return', s*128, 1, 83, 10, 40, 122, 4, grey, 3)
         plate('Citrus inlay', s*(116.5 if style == 2 else 112), -24.4,
               114, 4.8, 2, 39, 2, orange, .65)
-    deck('Rear tie', 0, 127, 10, 174, 24, 12, 6, 2)
-    b.angle_key()
+    if not compact:
+        deck('Rear tie', 0, 127, 10, 174, 24, 12, 6, 2)
+    b.angle_key(compact)
 
 
 def plinth():
@@ -89,7 +92,7 @@ def blade():
     deck('Underbody tie', 0, -18, 19, 175, 11, 12, 4, 1.8)
 
 
-def arch():
+def arch(compact=False):
     # One uninterrupted bridge. The lower opening echoes the face cut-out.
     profile = [(-125, 3.5), (-94, 3.5)]
     profile += arc(-94, 19.5, 16, -90, -38)[1:]
@@ -100,34 +103,37 @@ def arch():
     profile += arc(118, 14, 15, 0, 90)
     profile += arc(-118, 14, 15, 90, 180)
     profile += arc(-125, 11.5, 8, 180, 270)[:-1]
-    sweep('Soft arch', profile, (0, -44, 0), 42, 'XZ', 3.2)
+    sweep('Soft arch', profile, (0, -37 if compact else -44, 0),
+          31 if compact else 42, 'XZ', 3.2)
     for s in (-1, 1):
-        deck('Bridge heel', 108*s, 0, 12, 49, 54, 16, 7, 3)
+        if not compact:
+            deck('Bridge heel', 108*s, 0, 12, 49, 54, 16, 7, 3)
         for k in range(4):
-            plate('Short reed', s*(100+5*k), -65.5, 16.5, 2.6, 2, 12, 1, grey, .6)
+            plate('Short reed', s*(100+5*k), -53 if compact else -65.5, 16.5, 2.6, 2, 12, 1, grey, .6)
 
 
-for i, option in enumerate((plinth, blade, arch), 1):
-    b.group = b.link('Study-%d' % i, None)
-    b.group.location.x = (i-2)*.36-.014
-    b.group.rotation_euler.z = m.radians(-22)
-    b.machine()
-    b.face()
-    b.adapter()
-    rails(i)
-    option()
-    b.group = None
+if __name__ == '__main__':
+    for i, option in enumerate((plinth, blade, arch), 1):
+        b.group = b.link('Study-%d' % i, None)
+        b.group.location.x = (i-2)*.36-.014
+        b.group.rotation_euler.z = m.radians(-22)
+        b.machine()
+        b.face()
+        b.adapter()
+        rails(i)
+        option()
+        b.group = None
 
-scene = b.scene
-scene.render.resolution_x, scene.render.resolution_y = 2280, 1090
-b.cam.ortho_scale = 1.105
-b.aim(scene.camera, (0, -2, .65))
-scene.render.filepath = str(b.root/'docs'/'base-lineup.png')
-assert 'FINISHED' in bpy.ops.render.render(write_still=True)
+    scene = b.scene
+    scene.render.resolution_x, scene.render.resolution_y = 2280, 1090
+    b.cam.ortho_scale = 1.105
+    b.aim(scene.camera, (0, -2, .65))
+    scene.render.filepath = str(b.root/'docs'/'base-lineup.png')
+    assert 'FINISHED' in bpy.ops.render.render(write_still=True)
 
-# Lower, near-front detail at the same scale for all three concepts.
-scene.render.resolution_y = 440
-scene.camera.location = (0, -2, .422)
-scene.camera.rotation_euler = (Vector((0, 0, .068))-scene.camera.location).to_track_quat('-Z', 'Y').to_euler()
-scene.render.filepath = str(b.root/'docs'/'base-detail.png')
-assert 'FINISHED' in bpy.ops.render.render(write_still=True)
+    # Lower, near-front detail at the same scale for all three concepts.
+    scene.render.resolution_y = 440
+    scene.camera.location = (0, -2, .422)
+    scene.camera.rotation_euler = (Vector((0, 0, .068))-scene.camera.location).to_track_quat('-Z', 'Y').to_euler()
+    scene.render.filepath = str(b.root/'docs'/'base-detail.png')
+    assert 'FINISHED' in bpy.ops.render.render(write_still=True)

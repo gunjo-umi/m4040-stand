@@ -134,8 +134,9 @@ def stand():
     angle_key()
 
 
-def angle_key():
-    plate('Index shelf', 59, 93, 15, 68, 84, 8, 3, grey, 1)
+def angle_key(compact=False):
+    plate('Index shelf', 59, 90 if compact else 93, 15,
+          68, 78 if compact else 84, 8, 3, grey, 1)
     for angle in (15, 20, 25):
         a = m.radians(angle)
         for radius in (RADIUS-14, RADIUS+14):
@@ -155,9 +156,9 @@ def angle_key():
         stop('Edge cushion', side*7, 32, 21, 1.4, 11, shell, .35)
 
 
-def adapter():
+def adapter(cy=111):
     # Vertical cassette behind the hinge, inside the rear left corner.
-    cx, cy = -92, 111
+    cx = -92
     plate('Dock', cx, cy, 18, 81, 57, 6, 2, grey, 1)
     for side in (-1, 1):
         x = cx+side*37.5
@@ -210,6 +211,10 @@ def face():
         plate('Flute', -87+6*i, -13, H+61, 3.3, 3, 76, 1.4, grey, 1)
     plate('Tab', 87, -14, H+281, 7, 5, 64, 3, orange, 1.6)
     soften(panel, 2.2)
+    badge()
+
+
+def badge():
     x = 65
     text = bpy.data.curves.new('Type', 'FONT')
     text.body, text.size, text.extrude = 'M 4 0 4 0', .012, .0009
