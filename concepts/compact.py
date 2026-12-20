@@ -118,12 +118,15 @@ def build(index, layout, x, angle, equipped, opening=20):
 
 
 scene = b.scene
-build(1, 'short', -.192, -24, True)
-build(2, 'short', .193, 138, True)
-build(3, 'original', -.175, 0, False)
-build(4, 'short', .175, 0, False)
-for i, angle in enumerate((15, 20, 25)):
-    build(i+5, 'short', (i-1)*.315, 0, True, angle)
+
+
+def lineup():
+    build(1, 'short', -.192, -24, True)
+    build(2, 'short', .193, 138, True)
+    build(3, 'original', -.175, 0, False)
+    build(4, 'short', .175, 0, False)
+    for i, angle in enumerate((15, 20, 25)):
+        build(i+5, 'short', (i-1)*.315, 0, True, angle)
 
 
 def render(name, groups, width, height, scale, eye, target):
@@ -140,6 +143,7 @@ def render(name, groups, width, height, scale, eye, target):
 
 
 if __name__ == '__main__':
+    lineup()
     render('compact.png', (1, 2), 1890, 1120, .829, (0, -2, .72), (0, .025, .183))
     render('footprint.png', (3, 4), 1800, 720, .68, (0, .04, 2), (0, .04, 0))
     render('parallel.png', (5, 6, 7), 2130, 660, .95, (0, .06, 2), (0, .06, 0))
