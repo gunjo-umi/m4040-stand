@@ -19,8 +19,8 @@ v.data = raw
 v.view(3,-.17,-23)
 v.view(4,.17,144)
 render(folder/'review.png',(3,4),1840,1020,.858,(0,-2,.59),(0,.016,.186))
-v.view(6,0,-12)
-render(folder/'wink.png',(6,),1536,880,.327,(0,-2,.357),(0,0,.088))
+v.view(6,0,0)
+render(folder/'wink.png',(6,),1536,880,.316,(0,-2,.086),(0,0,.086))
 v.data = {}
 for key,(col,verts,faces) in raw.items():
     if key.endswith('_REF'): continue

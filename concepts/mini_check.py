@@ -68,8 +68,15 @@ def check(s):
         area = contact(name,base,(0,1,0))
         assert abs(area-s[name].Volume()/.8)<.05,(name,area)
     eye=s['Inlay_R'].BoundingBox()
-    assert abs(eye.zlen-m.RIGHT_INLAY_HEIGHT)<.001 and abs(s['Inlay_L'].BoundingBox().zlen-39)<.001
-    assert abs(eye.center.z-s['A_P4_chevron'].BoundingBox().center.z)<.001
+    chevron=s['A_P4_chevron']
+    mark=chevron.BoundingBox()
+    nose=next(e.positionAt(.5) for e in chevron.Edges()
+              if e.geomType()=='CIRCLE' and abs(e.BoundingBox().xmax-mark.xmax)<.001)
+    assert abs(nose.x-mark.xmax)<.001 and abs(eye.center.z-nose.z)<.001
+    assert abs(eye.zlen/mark.zlen-.8)<1e-6 and abs(s['Inlay_L'].BoundingBox().zlen-39)<.001
+    assert abs(eye.xlen-4.8)<.001 and abs(eye.center.x-112)<.001
+    result['wink_mm']=dict(chevron_height=mark.zlen,tip_z=nose.z,inlay_z=eye.center.z,
+                           inlay_height=eye.zlen,inlay_width=eye.xlen,inlay_x=eye.center.x)
     # Check both boundaries inside the recess and solid material just beyond.
     for end,sign in ((eye.zmin,-1),(eye.zmax,1)):
         for offset,solid in [(.23,False),(.27,True)]:

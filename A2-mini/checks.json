@@ -331,7 +331,7 @@
     "Inner_pad / Cradle_R (0.342, -0.94, 0)": 199.142,
     "Outer_pad / Cradle_R (-0.342, 0.94, 0)": 199.142,
     "Inlay_L / Cradle_L (0, 1, 0)": 183.766,
-    "Inlay_R / Cradle_R (0, 1, 0)": 111.766,
+    "Inlay_R / Cradle_R (0, 1, 0)": 103.473,
     "A_P3_edge / P3 (0, 1, 0)": 6544.535,
     "A_P4_chevron / P4 (0, 1, 0)": 176.818
   },
@@ -472,6 +472,14 @@
       "lower": 3.2,
       "upper": 4.8
     }
+  },
+  "wink_mm": {
+    "chevron_height": 27.840202025356,
+    "tip_z": 65.5,
+    "inlay_z": 65.5,
+    "inlay_height": 22.272161620284002,
+    "inlay_width": 4.800000000000011,
+    "inlay_x": 112.0
   },
   "brick_rails_mm": 1.75,
   "tip_screen_N": {

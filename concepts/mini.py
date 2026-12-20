@@ -18,7 +18,7 @@ STEP = ROOT/'M4040-A2-mini.step'
 XYZ = (0,0,0)
 STEEL = cq.Color(.47,.49,.52,1,True)
 THRU, HEAD, AF, SIDE = 3.6, 6.6, 5.95, .25
-RIGHT_INLAY_HEIGHT = 24
+RIGHT_INLAY_RATIO = .8
 METAL, JOINTS = {}, {}
 PARTS, SOFT, GREEN = {}, {}, {}
 AXIS = ((1,0,0),(0,1,0),(0,0,1))
@@ -91,10 +91,14 @@ def build_frame():
     # The rear crossbar is integral with both heels, leaving only one scarf.
     tie = a.profile([(-65,84),(-20,66),(20,66),(50,80),(50,107),
                      (20,96),(-20,96),(-65,112)],4,13)
-    # The right eye shares the small chevron's horizontal centreline.
-    eye_z = symbol('chevron').BoundingBox().center.z
+    # Use the actual rounded nose and finished height after the corner fillets.
+    mark = symbol('chevron')
+    tip = max((e.positionAt(.5) for e in mark.Edges() if e.geomType()=='CIRCLE'),
+              key=lambda pt: pt.x)
+    eye_z = tip.z
+    eye_height = mark.BoundingBox().zlen*RIGHT_INLAY_RATIO
     for side,s,rear,stop,cz,h,iz,eye_h in [
-            ('L',-1,-88,-81,89,108,114,39),('R',1,83,87,69,68,eye_z,RIGHT_INLAY_HEIGHT)]:
+            ('L',-1,-88,-81,89,108,114,39),('R',1,83,87,69,68,eye_z,eye_height)]:
         name,arch = 'Cradle_'+side,'Arch_'+side
         cradle = PARTS[name].fuse(tie.intersect(box(50*s,80,100,90,3,16)))
         # Replace the deep front foam with a rigid integral boss and 2 mm sheet.
