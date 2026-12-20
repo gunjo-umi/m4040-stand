@@ -43,10 +43,13 @@ for k in ('L1','L2','R1','R2','F1','F2','H1','H2'):
     h,v=base(pos)
     sign=1 if pos.x>0 else -1
     offset=(sign*105,0) if k[0] in 'FH' else (sign*(63 if k[1]=='2' else -63),80)
-    hole(k,(h,v),offset)
+    hole(k,(h,v),(-28,-81) if k=='H1' else offset)
+for k in ('CL1','CL2','CR1','CR2'):
+    h,v=base(s['M3x12_'+k].Center())
+    hole(k,(h,v),(-81,0))
 label(550,554,'L / R 螺母从前端侧插，落入六角窝后再装前拱',22,ink,False,'mm')
 label(1120,168,'02    立仓底脚俯视',32,ink,True)
-label(1120,216,'倒置托座让螺母入窝，再从仓内穿螺钉',23)
+label(1120,216,'仓内放螺母，螺钉从底部向上穿，孔距 14.5 mm',23)
 top=lambda p:(1440+p.x*4.8,270-p.y*4.8)
 for side in (-1,1):
     x=1440+side*32*4.8

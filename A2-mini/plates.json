@@ -1,16 +1,16 @@
 {
   "00_fit_gray": {
-    "count": 12,
+    "count": 14,
     "size": [
       148.0,
       133.0,
-      12.0
+      53.0
     ],
-    "triangles": 4256,
+    "triangles": 6986,
     "min_triangle_mm2": 0.00033136,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 49.895,
+    "volume_cm3": 70.511,
     "edge_margin": 16.0,
     "parts": {
       "Head8": {
@@ -44,7 +44,7 @@
         "x": 120.0,
         "y": 23.5,
         "size": [
-          41.0,
+          20.0,
           22.0,
           12.0
         ]
@@ -92,6 +92,24 @@
           81.5,
           35.5,
           5.0
+        ]
+      },
+      "C_column": {
+        "x": 106.0,
+        "y": 87.5,
+        "size": [
+          17.0,
+          31.5,
+          53.0
+        ]
+      },
+      "C_foot": {
+        "x": 134.0,
+        "y": 105.5,
+        "size": [
+          17.0,
+          8.0,
+          31.5
         ]
       },
       "Body": {
@@ -191,11 +209,11 @@
       154.5,
       144.0
     ],
-    "triangles": 8058,
+    "triangles": 10418,
     "min_triangle_mm2": 0.00011892,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 277.825,
+    "volume_cm3": 268.334,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_L": {
@@ -327,11 +345,11 @@
       160.0,
       37.5
     ],
-    "triangles": 19224,
+    "triangles": 20248,
     "min_triangle_mm2": 6.791e-05,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 162.577,
+    "volume_cm3": 160.991,
     "edge_margin": 10.0,
     "parts": {
       "Cage": {

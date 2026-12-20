@@ -28,12 +28,8 @@ def coupons():
         if ln==8:
             nut = box(0,0,w,22,0,t).cut(m.hexagon(AF,level,10),pin(0,0,THRU,-1,10))
         else:
-            # One coupon covers both printed orientations. The second socket
-            # has its hex above the channel and opens to the right like CR.
             tool = m.side_pocket(level).fuse(pin(0,0,THRU,-1,level+2))
-            nut = box(0,0,41,22,0,12).cut(
-                tool.translate((-10,0,0)),
-                turn(turn(tool,1,180),2,90).translate((10,0,12))).clean()
+            nut = box(0,0,20,22,0,12).cut(tool).clean()
             assert nut.isValid() and len(nut.Solids())==1
         tests['Head'+str(ln)] = head
         tests['Nut'+str(ln)] = nut
@@ -84,16 +80,38 @@ def readback(file,n,analytical):
                 edge_margin=round(min(b[0],b[2],180-b[1],180-b[3]),2))
 
 
+def mount_coupons(raw):
+    # Crop CL1/CL2 from the delivered assembly and use production print axes.
+    column=local(raw['Cradle_L'][0]).intersect(box(-32,-12.75,17,31.5,4,53)).clean()
+    cap=local(raw['Cage'][0]).intersect(box(-32,-12.75,17,31.5,57,8)).clean()
+    for body in (column,cap):
+        assert body.isValid() and len(body.Solids())==1
+    for y in m.C_ROWS:
+        assert column.intersect(pin(-32,y,m.DRIVER_D,3,m.C_HEAD_Z-6)).Volume()<.001
+        assert cap.intersect(m.hexagon(AF-.01,61,8).translate((-32,y,0))).Volume()<.001
+    return dict(C_column=column.translate((32,12.75,-4)),
+                C_foot=turn(cap.translate((32,12.75,-61)),0,90).translate((0,0,15.75)))
+
+
 def plates():
     loaded=cq.Assembly.importStep(str(STEP))
     groups={g.name:a.parts(g) for g in loaded.children}
     raw=groups['01_PETG_gray'] | groups['02_green']
     shapes={key:orient(key,obj) for key,(obj,_) in raw.items()}
     shapes.update(coupons())
+    samples=mount_coupons(raw)
+    shapes.update(samples)
+    path=ROOT/'spares'
+    path.mkdir(exist_ok=True)
+    sample=cq.Compound.makeCompound([samples['C_column'].translate((77,90,0)),
+                                     samples['C_foot'].translate((103,90,0))])
+    assert sample.exportStl(str(path/'C-mount.stl'),tolerance=.012,angularTolerance=.14,relative=False)
+    readback(path/'C-mount.stl',2,sample.Volume())
     layouts={
       '00_fit_gray':[('Head8',0,0),('Nut8',32,0),('Head12',64,0),('Nut12',104,0),
                      ('Tab_L',0,31),('Tab_R',34,31),('Sample_W',69,31),('Mark_test',118,31),
-                     ('Brick',0,65),('Body',0,109),('Slot',42,109),('Lid',92,109)],
+                     ('Brick',0,65),('C_column',90,64),('C_foot',118,82),
+                     ('Body',0,109),('Slot',42,109),('Lid',92,109)],
       '01_green':[('A_P3_edge',0,0),('Inlay_L',85,0),('Inlay_R',100,0),
                   ('A_P4_chevron',85,53),('Spare_mark',85,91)],
       '02_left':[('Cradle_L',0,0)],

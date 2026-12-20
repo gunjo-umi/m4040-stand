@@ -20,6 +20,9 @@ STEEL = cq.Color(.47,.49,.52,1,True)
 THRU, HEAD, AF, SIDE = 3.6, 6.6, 5.95, .25
 NUT_AF, NUT_H = 5.5, 2.4
 SEAT_AF, STEP_DEPTH, CHANNEL_H = 5.75, 1.2, 3.05
+DRIVER_D, DRIVER_REACH, ACCESS_D = 7.3, 82., 8.4
+C_HEAD_Z = 52.15
+C_ROWS = (-20,-5.5)  # keep 2.8 mm of wall at the narrow end of the driver bore
 RIGHT_INLAY_RATIO = .8
 METAL, JOINTS = {}, {}
 PARTS, SOFT, GREEN = {}, {}, {}
@@ -50,6 +53,15 @@ def side_pocket(grip):
     return channel.fuse(hexagon(SEAT_AF,grip,STEP_DEPTH+.02)).clean()
 
 
+def deep_counterbore():
+    """45 degree lead into the last 1.6 mm of cup head register."""
+    taper = (ACCESS_D-HEAD)/2
+    start = -1.6-taper
+    return pin(0,0,ACCESS_D,-80,80+start).fuse(
+        cq.Solid.makeCone(ACCESS_D/2,HEAD/2,taper,(0,0,start),(0,0,1)),
+        pin(0,0,HEAD,-1.6,1.6)).clean()
+
+
 def fasten(idx, pair, base, length=12, slot=None, mount=False, spool=False):
     """+Z from the bearing face under the head. Nut channels open before mating."""
     assert idx not in JOINTS
@@ -57,15 +69,13 @@ def fasten(idx, pair, base, length=12, slot=None, mount=False, spool=False):
     def at(s):
         if spool:
             s = turn(s,0,90)
-        elif mount:
-            s = turn(s,0,180)
         s = s.translate(base)
         return dock(s) if mount else s
     bolt = pin(0,0,5.5,-3,3).fuse(pin(0,0,3,0,length)).cut(hexagon(2.5,-3.2,1.7))
     nut = hexagon(NUT_AF,grip,NUT_H).cut(pin(0,0,3.04,grip-.1,NUT_H+.2))
     METAL['M3x%d_%s'%(length,idx)] = at(bolt)
     METAL['Nut_'+idx] = at(nut)
-    head = pin(0,0,HEAD,-50,50)
+    head = deep_counterbore() if mount else pin(0,0,HEAD,-50,50)
     shank = pin(0,0,THRU,-1,length+1.9)
     if slot is None:
         pocket = hexagon(AF,grip,12)
@@ -187,10 +197,9 @@ def power(ref):
     PARTS['Cradle_L'] = left.clean()
     PARTS['Cage'] = dock(cage[0].fuse(*cage[1:]).clean())
     for s,side in [(-1,'L'),(1,'R')]:
-        for i,y in enumerate((-20,-4),1):
-            # A nut slides in along X at the outside of each pedestal.
-            fasten('C'+side+str(i),('Cage','Cradle_L'),(32*s,y,61.4),
-                   slot=s*90,mount=True)
+        for i,y in enumerate(C_ROWS,1):
+            # Open nut pockets in the cage floor. Drive from beneath the stand.
+            fasten('C'+side+str(i),('Cradle_L','Cage'),(32*s,y,C_HEAD_Z),mount=True)
     for tag,z in [('Bottom',85),('Top',high)]:
         # Print flange down; through-tool counterbores. No separate retaining lip.
         cyl = lambda r,y,t: cq.Solid.makeCylinder(r,t,(0,y,z),(0,1,0))

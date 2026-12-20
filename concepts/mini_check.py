@@ -56,7 +56,11 @@ def check(s):
         an = contact(nut,a2,tuple(-q for q in vec))
         assert ah>13.4 and an>15.6,(idx,ah,an)
         # Axial paths include cap, socket driver, and straight insertion of screw.
-        path = at(pin(0,0,6.4,-240,240))
+        deep = idx[0] in 'CTB'
+        # Full shaft down to the top of the cup head in the deep bores.
+        # The shallow seats need 2.2 mm of exposed hex bit including engagement.
+        stop = -3 if deep else -3.7
+        path = at(pin(0,0,6.4,-240,240).fuse(pin(0,0,m.DRIVER_D,-240,240+stop)))
         for name in frame-{screw,nut}:
             if path.intersect(s[name]).Volume()>.001:
                 raise ValueError(('driver',idx,name))
@@ -69,7 +73,7 @@ def check(s):
         else:
             result.setdefault('side_seats',{})[idx]=check_side_seat(s[a2],s[nut],grip,at,slot)
         # Bolt bore length and annular lands on both sides of the joint plane.
-        z = {'F':3,'H':3,'B':5,'T':5,'C':4.4,'L':4,'R':4}[idx[0]]
+        z = {'F':3,'H':3,'B':5,'T':5,'C':57-m.C_HEAD_Z,'L':4,'R':4}[idx[0]]
         lands=[]
         for name,start,stop in ((a1,0,z),(a2,z,grip)):
             ring = pin(0,0,6,start,stop-start).cut(pin(0,0,3.61,-1,20))
@@ -78,8 +82,21 @@ def check(s):
             assert ratio>.999,(idx,name,ratio)
         result['hardware'][idx] = dict(pair=[a1,a2],length=ln,grip=grip,
             tip_projection=round(ln-grip-2.4,2),seat=[round(ah,2),round(an,2)],bearing=lands)
+        if deep:
+            reach = (m.C_HEAD_Z if idx[0]=='C' else 21)-1.5
+            assert reach<m.DRIVER_REACH
+            assert at(pin(0,0,m.ACCESS_D-.02,-60,57.5)).intersect(s[a1]).Volume()<.001
+            result['hardware'][idx].update(driver_reach_mm=round(reach,2),access_D=m.ACCESS_D)
+        if idx[0]=='C':
+            chase=at(m.hexagon(m.AF-.02,grip,180))
+            for name in frame-{screw,nut}:
+                assert chase.intersect(s[name]).Volume()<.001,(idx,name)
+            gap=s[screw].distance(s['Adapter_70x23p5x160_REF'])
+            assert gap>.84 and s[nut].BoundingBox().zmax<64
+            result['hardware'][idx]['adapter_gap_mm']=round(gap,3)
     assert len(result['hardware'])==16
-    assert set(result['side_seats'])=={k+i for k in ('L','R','CL','CR') for i in ('1','2')}
+    assert set(result['side_seats'])=={k+i for k in ('L','R') for i in ('1','2')}
+    result['driver_mm']=dict(diameter=m.DRIVER_D,reach=m.DRIVER_REACH,hex=2.5,min_bit=2.2)
     print('Head/nut seats and driver corridors OK')
     for link in ('W_01','W_02'):
         for panel in ('P3','P4'):
@@ -149,6 +166,7 @@ def check(s):
     assert abs(s['DC_1740_REF'].Volume()/(math.pi*a.WIRE_R**2)-1740)<.01
     # Trial error budgets on finished dimensions, not measured distributions.
     for title,nominal,errors in [('bore_diam',.6,[.2,.05]),('head_diam',1.1,[.2,.1]),
+         ('driver_diam',m.ACCESS_D-m.DRIVER_D,[.2,.1]),('mount_tip',.85,[.25,.2,.2]),
          ('nut_AF',m.AF-m.NUT_AF,[.2,.1]),('side_seat_AF',m.SEAT_AF-m.NUT_AF,[.2,.1]),
          ('nut_height',m.CHANNEL_H-m.NUT_H,[.2,.1]),('tongue_width',.8,[.2,.2]),
          ('lap_end',.4,[.15,.15]),('W_fit',.50,[.15,.15]),('mark_fit',.5,[.15,.15]),

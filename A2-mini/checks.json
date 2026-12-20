@@ -140,8 +140,8 @@
     },
     "CL1": {
       "pair": [
-        "Cage",
-        "Cradle_L"
+        "Cradle_L",
+        "Cage"
       ],
       "length": 12,
       "grip": 8.85,
@@ -153,12 +153,15 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 50.65,
+      "access_D": 8.4,
+      "adapter_gap_mm": 0.85
     },
     "CL2": {
       "pair": [
-        "Cage",
-        "Cradle_L"
+        "Cradle_L",
+        "Cage"
       ],
       "length": 12,
       "grip": 8.85,
@@ -170,12 +173,15 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 50.65,
+      "access_D": 8.4,
+      "adapter_gap_mm": 0.85
     },
     "CR1": {
       "pair": [
-        "Cage",
-        "Cradle_L"
+        "Cradle_L",
+        "Cage"
       ],
       "length": 12,
       "grip": 8.85,
@@ -187,12 +193,15 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 50.65,
+      "access_D": 8.4,
+      "adapter_gap_mm": 0.85
     },
     "CR2": {
       "pair": [
-        "Cage",
-        "Cradle_L"
+        "Cradle_L",
+        "Cage"
       ],
       "length": 12,
       "grip": 8.85,
@@ -204,7 +213,10 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 50.65,
+      "access_D": 8.4,
+      "adapter_gap_mm": 0.85
     },
     "B1": {
       "pair": [
@@ -221,7 +233,9 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 19.5,
+      "access_D": 8.4
     },
     "B2": {
       "pair": [
@@ -238,7 +252,9 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 19.5,
+      "access_D": 8.4
     },
     "T1": {
       "pair": [
@@ -255,7 +271,9 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 19.5,
+      "access_D": 8.4
     },
     "T2": {
       "pair": [
@@ -272,7 +290,9 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "driver_reach_mm": 19.5,
+      "access_D": 8.4
     }
   },
   "lands_mm2": {
@@ -292,14 +312,14 @@
     "Nut_H1 / Cradle_R (-0.0, -0.0, -1.0)": 16.019,
     "M3x8_H2 / Cradle_L (0.0, 0.0, 1.0)": 13.58,
     "Nut_H2 / Cradle_R (-0.0, -0.0, -1.0)": 16.019,
-    "M3x12_CL1 / Cage (0.0, 0.0, -1.0)": 13.58,
-    "Nut_CL1 / Cradle_L (-0.0, -0.0, 1.0)": 16.019,
-    "M3x12_CL2 / Cage (0.0, 0.0, -1.0)": 13.58,
-    "Nut_CL2 / Cradle_L (-0.0, -0.0, 1.0)": 16.019,
-    "M3x12_CR1 / Cage (0.0, 0.0, -1.0)": 13.58,
-    "Nut_CR1 / Cradle_L (-0.0, -0.0, 1.0)": 16.019,
-    "M3x12_CR2 / Cage (0.0, 0.0, -1.0)": 13.58,
-    "Nut_CR2 / Cradle_L (-0.0, -0.0, 1.0)": 16.019,
+    "M3x12_CL1 / Cradle_L (0.0, 0.0, 1.0)": 13.58,
+    "Nut_CL1 / Cage (-0.0, -0.0, -1.0)": 16.019,
+    "M3x12_CL2 / Cradle_L (0.0, 0.0, 1.0)": 13.58,
+    "Nut_CL2 / Cage (-0.0, -0.0, -1.0)": 16.019,
+    "M3x12_CR1 / Cradle_L (0.0, 0.0, 1.0)": 13.58,
+    "Nut_CR1 / Cage (-0.0, -0.0, -1.0)": 16.019,
+    "M3x12_CR2 / Cradle_L (0.0, 0.0, 1.0)": 13.58,
+    "Nut_CR2 / Cage (-0.0, -0.0, -1.0)": 16.019,
     "M3x12_B1 / Spool_Bottom (0.342, -0.94, 0.0)": 13.58,
     "Nut_B1 / Cage (-0.342, 0.94, -0.0)": 16.019,
     "M3x12_B2 / Spool_Bottom (0.342, -0.94, 0.0)": 13.58,
@@ -367,6 +387,25 @@
       ],
       "lower": 0.8,
       "upper": 1.4
+    },
+    "driver_diam": {
+      "nominal": 1.1,
+      "errors": [
+        0.2,
+        0.1
+      ],
+      "lower": 0.8,
+      "upper": 1.4
+    },
+    "mount_tip": {
+      "nominal": 0.85,
+      "errors": [
+        0.25,
+        0.2,
+        0.2
+      ],
+      "lower": 0.2,
+      "upper": 1.5
     },
     "nut_AF": {
       "nominal": 0.45,
@@ -518,43 +557,13 @@
       "play_deg_each_way": 4.876,
       "previous_deg": 9.534,
       "blocked_retreat_mm": 0.5
-    },
-    "CL1": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
-    },
-    "CL2": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
-    },
-    "CR1": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
-    },
-    "CR2": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
     }
+  },
+  "driver_mm": {
+    "diameter": 7.3,
+    "reach": 82.0,
+    "hex": 2.5,
+    "min_bit": 2.2
   },
   "wink_mm": {
     "chevron_height": 27.840202025356,
