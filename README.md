@@ -33,3 +33,10 @@
 - Dell官方规格: https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-14-3420_reference%20guide_en-us.pdf
 - iFixit拆机: https://www.ifixit.com/Guide/Dell+Inspiron+N4050+Teardown/112103
 - E1-1200 TDP: https://www.notebookcheck.net/AMD-E-Series-E1-1200-Notebook-Processor.73569.0.html
+
+## 后续改造预留（2026-12-20）
+- SATA直连：光驱位12.7mm托架装2.5寸盘（9.5mm西数盘），替代USB硬盘盒，避开桥接芯片SMART误报（197=65534疑似误报）；架子右侧（光驱边朝下）托条避开光驱托架弹出/拆卸路径
+- 主盘位：2.5寸SATA SSD（现有120GB）
+- 接口扩展：USB2.0×3有限，侧仓预留USB Hub位；百兆网口瓶颈，预留USB千兆网卡位（USB2.0上限约480Mbps，仍优于百兆）；HDMI/VGA顶部出线
+- 侧仓同时收纳：电源适配器、USB Hub/网卡、线缆，各仓散热孔
+- 妹妹审核时一并检查改造预留是否被架子结构挡住
