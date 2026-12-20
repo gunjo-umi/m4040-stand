@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="494" viewBox="0 0 1080 494" role="img" aria-labelledby="title desc">
+  <title id="title">M4040 支架正面概念对比</title>
+  <desc id="desc">A 红色外盖展示，B1 深色窄框和红色横梁，B2 浅灰分片面板让出两处进风区。非尺寸图。</desc>
+  <defs>
+    <linearGradient id="red" x2=".85" y2="1">
+      <stop stop-color="#df5048"/><stop offset=".48" stop-color="#bc282e"/><stop offset="1" stop-color="#7b1521"/>
+    </linearGradient>
+    <linearGradient id="dark" x2=".5" y2="1">
+      <stop stop-color="#42484e"/><stop offset="1" stop-color="#25282d"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".8" y2="1">
+      <stop stop-color="#f9f7f0"/><stop offset="1" stop-color="#cfcec7"/>
+    </linearGradient>
+    <pattern id="slots" width="7" height="20" patternUnits="userSpaceOnUse">
+      <rect width="4" height="17" rx="2" fill="#131619"/>
+    </pattern>
+    <g id="stand">
+      <ellipse cx="122" cy="368" rx="154" ry="7" fill="#172329" opacity=".12"/>
+      <rect x="-18" y="356" width="38" height="10" rx="3" fill="#14191c"/>
+      <rect x="224" y="356" width="38" height="10" rx="3" fill="#14191c"/>
+      <rect x="-27" y="341" width="298" height="20" rx="6" fill="#21272c"/>
+      <rect x="-27" y="340" width="298" height="6" rx="3" fill="#51565a"/>
+      <path d="M-3 344v-34q0-6 6-6h14l9 36m221 4v-34q0-6-6-6h-14l-9 36" fill="#32383d"/>
+    </g>
+    <g id="bottom">
+      <rect width="244" height="342" rx="17" fill="url(#dark)" stroke="#202327" stroke-width="2"/>
+      <g stroke="#171c21" fill="none" stroke-width="1.5">
+        <rect x="12" y="65" width="30" height="213" rx="5"/>
+        <path d="M73 114h129q6 0 6 6v146q0 6-6 6H73zM78 111V102h129V54"/>
+      </g>
+      <g fill="#181c20">
+        <rect x="10" y="14" width="20" height="9" rx="4"/>
+        <rect x="205" y="14" width="25" height="9" rx="4"/>
+        <rect x="14" y="318" width="25" height="9" rx="4"/>
+        <rect x="205" y="318" width="25" height="9" rx="4"/>
+      </g>
+      <g fill="url(#slots)">
+        <rect x="49" y="31" width="77" height="65" rx="5"/>
+        <rect x="98" y="142" width="56" height="36" rx="4"/>
+      </g>
+      <rect x="93" y="214" width="85" height="30" rx="3" fill="#808486"/>
+      <path d="M100 221h60m-60 6h37m-37 6h69" stroke="#393c40" stroke-width="3"/>
+    </g>
+  </defs>
+  <rect width="1080" height="494" rx="18" fill="#edece7"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#262c30" font-size="18" text-anchor="middle" letter-spacing="2">
+    <text x="190" y="44">A  /  RED LID</text>
+    <text x="540" y="44">B1  /  OPEN FRAME</text>
+    <text x="890" y="44">B2  /  SPLIT PANEL</text>
+  </g>
+  <path d="M28 427H1052" stroke="#cbc9c1"/>
+  <g transform="translate(68 79)">
+    <rect width="244" height="342" rx="17" fill="url(#red)" stroke="#751e26" stroke-width="2"/>
+    <rect x="4" y="4" width="236" height="334" rx="14" stroke="#fff" stroke-opacity=".22" fill="none"/>
+    <use xlink:href="#stand"/>
+  </g>
+  <g transform="translate(418 79)">
+    <use xlink:href="#bottom"/>
+    <g fill="#535a5e" stroke="#262b2f">
+      <rect x="-6" y="12" width="18" height="153" rx="5"/>
+      <rect x="-6" y="168" width="18" height="150" rx="5"/>
+      <rect x="232" y="12" width="18" height="153" rx="5"/>
+      <rect x="232" y="168" width="18" height="150" rx="5"/>
+    </g>
+    <use xlink:href="#stand"/>
+    <rect x="2" y="305" width="240" height="24" rx="5" fill="url(#red)"/>
+    <path d="M122 305v24" stroke="#702323" stroke-width="2"/>
+  </g>
+  <g transform="translate(768 79)">
+    <use xlink:href="#bottom"/>
+    <g fill="url(#light)" stroke="#abaea9">
+      <rect x="1" y="4" width="32" height="150" rx="7"/>
+      <rect x="1" y="157" width="32" height="165" rx="7"/>
+      <path d="M144 12q0-8 8-8h76q15 0 15 16v77h-99z"/>
+      <path d="M147 100h96v89h-70v-63z"/>
+      <path d="M36 115h40q6 0 6 7v67H36z"/>
+      <rect x="36" y="197" width="102" height="125" rx="5"/>
+      <rect x="141" y="197" width="102" height="125" rx="5"/>
+    </g>
+    <path d="M36 193h102m3 0h102" stroke="#c73136" stroke-width="4"/>
+    <use xlink:href="#stand"/>
+  </g>
+</svg>
