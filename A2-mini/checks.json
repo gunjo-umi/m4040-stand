@@ -377,6 +377,15 @@
       "lower": 0.15,
       "upper": 0.75
     },
+    "side_seat_AF": {
+      "nominal": 0.25,
+      "errors": [
+        0.2,
+        0.1
+      ],
+      "lower": -0.05,
+      "upper": 0.55
+    },
     "nut_height": {
       "nominal": 0.65,
       "errors": [
@@ -471,6 +480,80 @@
       ],
       "lower": 3.2,
       "upper": 4.8
+    }
+  },
+  "side_seats": {
+    "L1": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "L2": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "R1": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "R2": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "CL1": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "CL2": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "CR1": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
+    },
+    "CR2": {
+      "channel_width": 5.95,
+      "channel_height": 3.05,
+      "seat_AF": 5.75,
+      "depth": 1.2,
+      "play_deg_each_way": 4.876,
+      "previous_deg": 9.534,
+      "blocked_retreat_mm": 0.5
     }
   },
   "wink_mm": {

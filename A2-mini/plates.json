@@ -6,11 +6,11 @@
       133.0,
       12.0
     ],
-    "triangles": 4188,
+    "triangles": 4256,
     "min_triangle_mm2": 0.00033136,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 50.256,
+    "volume_cm3": 49.895,
     "edge_margin": 16.0,
     "parts": {
       "Head8": {
@@ -191,11 +191,11 @@
       154.5,
       144.0
     ],
-    "triangles": 9594,
+    "triangles": 8058,
     "min_triangle_mm2": 0.00011892,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 277.971,
+    "volume_cm3": 277.825,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_L": {
@@ -216,11 +216,11 @@
       154.5,
       140.0
     ],
-    "triangles": 7672,
+    "triangles": 7160,
     "min_triangle_mm2": 0.00011895,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 262.137,
+    "volume_cm3": 262.089,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_R": {

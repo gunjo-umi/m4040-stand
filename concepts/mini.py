@@ -18,6 +18,8 @@ STEP = ROOT/'M4040-A2-mini.step'
 XYZ = (0,0,0)
 STEEL = cq.Color(.47,.49,.52,1,True)
 THRU, HEAD, AF, SIDE = 3.6, 6.6, 5.95, .25
+NUT_AF, NUT_H = 5.5, 2.4
+SEAT_AF, STEP_DEPTH, CHANNEL_H = 5.75, 1.2, 3.05
 RIGHT_INLAY_RATIO = .8
 METAL, JOINTS = {}, {}
 PARTS, SOFT, GREEN = {}, {}, {}
@@ -42,6 +44,12 @@ def hexagon(af,z,h):
                 .extrude(h).val(),2,30)
 
 
+def side_pocket(grip):
+    """Insert along +Y, then seat toward the screw head (-Z)."""
+    channel = box(0,-8.25,AF,23.5,grip+STEP_DEPTH,CHANNEL_H)
+    return channel.fuse(hexagon(SEAT_AF,grip,STEP_DEPTH+.02)).clean()
+
+
 def fasten(idx, pair, base, length=12, slot=None, mount=False, spool=False):
     """+Z from the bearing face under the head. Nut channels open before mating."""
     assert idx not in JOINTS
@@ -54,7 +62,7 @@ def fasten(idx, pair, base, length=12, slot=None, mount=False, spool=False):
         s = s.translate(base)
         return dock(s) if mount else s
     bolt = pin(0,0,5.5,-3,3).fuse(pin(0,0,3,0,length)).cut(hexagon(2.5,-3.2,1.7))
-    nut = hexagon(5.5,grip,2.4).cut(pin(0,0,3.04,grip-.1,2.6))
+    nut = hexagon(NUT_AF,grip,NUT_H).cut(pin(0,0,3.04,grip-.1,NUT_H+.2))
     METAL['M3x%d_%s'%(length,idx)] = at(bolt)
     METAL['Nut_'+idx] = at(nut)
     head = pin(0,0,HEAD,-50,50)
@@ -62,8 +70,8 @@ def fasten(idx, pair, base, length=12, slot=None, mount=False, spool=False):
     if slot is None:
         pocket = hexagon(AF,grip,12)
     else:
-        # End stop 3.5 from axis, slide in sideways with the flats parallel.
-        pocket = turn(box(0,-8.25,AF,23.5,grip,3.05),2,slot)
+        # Raise the entry channel only. Seated nuts keep the original grip.
+        pocket = turn(side_pocket(grip),2,slot)
         if slot:
             METAL['Nut_'+idx] = at(turn(nut,2,slot))
     lo,hi = pair

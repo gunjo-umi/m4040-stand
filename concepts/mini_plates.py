@@ -28,7 +28,13 @@ def coupons():
         if ln==8:
             nut = box(0,0,w,22,0,t).cut(m.hexagon(AF,level,10),pin(0,0,THRU,-1,10))
         else:
-            nut = box(0,0,41,22,0,12).cut(box(0,-8.25,AF,23.5,level,3.05),pin(0,0,THRU,-1,10))
+            # One coupon covers both printed orientations. The second socket
+            # has its hex above the channel and opens to the right like CR.
+            tool = m.side_pocket(level).fuse(pin(0,0,THRU,-1,level+2))
+            nut = box(0,0,41,22,0,12).cut(
+                tool.translate((-10,0,0)),
+                turn(turn(tool,1,180),2,90).translate((10,0,12))).clean()
+            assert nut.isValid() and len(nut.Solids())==1
         tests['Head'+str(ln)] = head
         tests['Nut'+str(ln)] = nut
     tests['Brick'] = box(0,0,81.5,35.5,0,5,2).cut(box(0,0,73.5,27.5,-1,7))
@@ -124,6 +130,12 @@ def plates():
         book[plate]['parts']={}
         for key,shape in pieces.items():
             assert key not in display
+            if key=='Nut12':
+                spare=ROOT/'spares'/'Nut12.stl'
+                spare.parent.mkdir(exist_ok=True)
+                part=shapes[key].translate((90,90,0))
+                assert part.exportStl(str(spare),tolerance=.02,angularTolerance=.18,relative=False)
+                readback(spare,1,part.Volume())
             obj=shape.translate(off)
             display[key]=(name,obj)
             b=obj.BoundingBox()

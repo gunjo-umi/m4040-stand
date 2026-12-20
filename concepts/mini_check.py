@@ -5,6 +5,37 @@ import mini as m
 from mini import a, p, pin, box, cq, dock, ROOT, JOINTS, SOFT, GREEN, PARTS, METAL
 from compact_check import evaluate, LAPTOP, STAND, TEST_FORCE, FACTOR
 
+def check_side_seat(body, nut, grip, at, slot):
+    """Check the printed geometry in the screw's frame after STEP read-back."""
+    def locate(shape):
+        return at(m.turn(shape,2,slot))
+    def clash(probe):
+        return locate(probe).intersect(body).Volume()
+    level = grip+m.STEP_DEPTH
+    # Sweep the nut along the open channel, then down into the smaller socket.
+    assert clash(box(0,-9,5.6,24.6,level+.15,2.55))<.001
+    assert clash(m.hexagon(m.SEAT_AF-.01,grip,m.STEP_DEPTH+m.NUT_H+.15))<.001
+    # Probe the step on the entry side and the ceiling just beyond the slot.
+    for z in (level-.05,level+m.CHANNEL_H):
+        assert clash(box(0,-4,1,1,z,.05))>.049
+    def point(x,y):
+        return locate(cq.Vertex.makeVertex(x,y,grip)).Center()
+    origin = point(0,0)
+    retreat = point(0,-.5)-origin
+    assert nut.translate(retreat).intersect(body).Volume()>.1
+    axis = locate(cq.Vertex.makeVertex(0,0,grip+1)).Center()
+    def free_angle(width):
+        return 30-math.degrees(math.acos(width*math.sqrt(3)/(2*m.NUT_AF)))
+    angle = free_angle(m.SEAT_AF)
+    for sign in (-1,1):
+        def overlap(deg):
+            return nut.rotate(origin,axis,sign*deg).intersect(body).Volume()
+        assert overlap(angle-.1)<1e-6 and overlap(angle+.5)>.0001
+    return dict(channel_width=m.AF, channel_height=m.CHANNEL_H,
+                seat_AF=m.SEAT_AF, depth=m.STEP_DEPTH,
+                play_deg_each_way=round(angle,3), previous_deg=round(free_angle(m.AF),3),
+                blocked_retreat_mm=.5)
+
 def check(s):
     result = {'bodies':len(s),'interference_threshold_mm3':.001,'hardware':{},'lands_mm2':{},
               'distances_mm':{},'clearances_mm':{}}
@@ -32,11 +63,11 @@ def check(s):
         bore = at(pin(0,0,3.58,0,grip))
         for name in (a1,a2):
             assert bore.intersect(s[name]).Volume()<.0001,idx
-        if slot is not None:
-            chase = m.turn(box(0,-9,5.6,24.6,grip+.15,2.55),2,slot)
-        else:
+        if slot is None:
             chase = m.hexagon(5.65,grip+.1,50)
-        assert at(chase).intersect(s[a2]).Volume()<.001,idx
+            assert at(chase).intersect(s[a2]).Volume()<.001,idx
+        else:
+            result.setdefault('side_seats',{})[idx]=check_side_seat(s[a2],s[nut],grip,at,slot)
         # Bolt bore length and annular lands on both sides of the joint plane.
         z = {'F':3,'H':3,'B':5,'T':5,'C':4.4,'L':4,'R':4}[idx[0]]
         lands=[]
@@ -48,6 +79,7 @@ def check(s):
         result['hardware'][idx] = dict(pair=[a1,a2],length=ln,grip=grip,
             tip_projection=round(ln-grip-2.4,2),seat=[round(ah,2),round(an,2)],bearing=lands)
     assert len(result['hardware'])==16
+    assert set(result['side_seats'])=={k+i for k in ('L','R','CL','CR') for i in ('1','2')}
     print('Head/nut seats and driver corridors OK')
     for link in ('W_01','W_02'):
         for panel in ('P3','P4'):
@@ -117,11 +149,12 @@ def check(s):
     assert abs(s['DC_1740_REF'].Volume()/(math.pi*a.WIRE_R**2)-1740)<.01
     # Trial error budgets on finished dimensions, not measured distributions.
     for title,nominal,errors in [('bore_diam',.6,[.2,.05]),('head_diam',1.1,[.2,.1]),
-         ('nut_AF',.45,[.2,.1]),('nut_height',.65,[.2,.1]),('tongue_width',.8,[.2,.2]),
+         ('nut_AF',m.AF-m.NUT_AF,[.2,.1]),('side_seat_AF',m.SEAT_AF-m.NUT_AF,[.2,.1]),
+         ('nut_height',m.CHANNEL_H-m.NUT_H,[.2,.1]),('tongue_width',.8,[.2,.2]),
          ('lap_end',.4,[.15,.15]),('W_fit',.50,[.15,.15]),('mark_fit',.5,[.15,.15]),
          ('thread_projection',.75,[.25,.20,.1]),('front_pads',1,[.2,.2,.1,.1]),
          ('lid_pads',1.6,[.2,.2,.1,.1]),('brick_width',3.5,[.3,.5]),('brick_depth',4,[.3,.5])]:
-        result['clearances_mm'][title] = dict(nominal=nominal,errors=errors,
+        result['clearances_mm'][title] = dict(nominal=round(nominal,3),errors=errors,
             lower=round(nominal-sum(errors),3),upper=round(nominal+sum(errors),3))
     # Conservative rectangle inset in the rounded actual 5 mm pads.
     # Front (-127,-50),(127,-50), back (100,126),(-105,126).

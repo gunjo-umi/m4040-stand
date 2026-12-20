@@ -44,9 +44,9 @@ for k in ('L1','L2','R1','R2','F1','F2','H1','H2'):
     sign=1 if pos.x>0 else -1
     offset=(sign*105,0) if k[0] in 'FH' else (sign*(63 if k[1]=='2' else -63),80)
     hole(k,(h,v),offset)
-label(550,554,'先装左右托座，再从下方装前拱',22,ink,False,'mm')
+label(550,554,'L / R 螺母从前端侧插，落入六角窝后再装前拱',22,ink,False,'mm')
 label(1120,168,'02    立仓底脚俯视',32,ink,True)
-label(1120,216,'先从两侧放入螺母，杯头从仓内向下装',23)
+label(1120,216,'倒置托座让螺母入窝，再从仓内穿螺钉',23)
 top=lambda p:(1440+p.x*4.8,270-p.y*4.8)
 for side in (-1,1):
     x=1440+side*32*4.8
