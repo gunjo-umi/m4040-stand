@@ -345,6 +345,7 @@
   },
   "distances_mm": {
     "hot / P3": 9.1924,
+    "lid / Cradle_L": 2.7779,
     "lid / Cage": 6.0,
     "lid / Inner_pad": 0.8,
     "lid / Outer_pad": 0.8,
@@ -501,9 +502,75 @@
       "upper": 4.8
     }
   },
+  "root_sections": {
+    "L": {
+      "front": {
+        "z": 30,
+        "window_xywh": [
+          -111,
+          -12,
+          24,
+          25
+        ],
+        "area_mm2": 433.2
+      },
+      "wing": {
+        "z": 30,
+        "window_xywh": [
+          -128,
+          1,
+          10,
+          40
+        ],
+        "area_mm2": 400.0
+      },
+      "rear": {
+        "z": 27,
+        "window_xywh": [
+          -81,
+          32,
+          19,
+          14
+        ],
+        "area_mm2": 175.878
+      }
+    },
+    "R": {
+      "front": {
+        "z": 30,
+        "window_xywh": [
+          111,
+          -12,
+          24,
+          25
+        ],
+        "area_mm2": 433.2
+      },
+      "wing": {
+        "z": 30,
+        "window_xywh": [
+          128,
+          1,
+          10,
+          40
+        ],
+        "area_mm2": 400.0
+      },
+      "rear": {
+        "z": 30,
+        "window_xywh": [
+          87,
+          32,
+          19,
+          14
+        ],
+        "area_mm2": 239.4
+      }
+    }
+  },
   "front_pilots": {
     "L1": {
-      "pilot_d": 2.7,
+      "pilot_d": 2.6,
       "depth": 11.0,
       "lead": 0.4,
       "penetration": 8.0,
@@ -512,7 +579,7 @@
       "stock_check_d": 12
     },
     "L2": {
-      "pilot_d": 2.7,
+      "pilot_d": 2.6,
       "depth": 11.0,
       "lead": 0.4,
       "penetration": 8.0,
@@ -521,7 +588,7 @@
       "stock_check_d": 12
     },
     "R1": {
-      "pilot_d": 2.7,
+      "pilot_d": 2.6,
       "depth": 11.0,
       "lead": 0.4,
       "penetration": 8.0,
@@ -530,7 +597,7 @@
       "stock_check_d": 12
     },
     "R2": {
-      "pilot_d": 2.7,
+      "pilot_d": 2.6,
       "depth": 11.0,
       "lead": 0.4,
       "penetration": 8.0,

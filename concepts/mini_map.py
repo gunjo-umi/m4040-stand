@@ -1,6 +1,8 @@
 """Joint map from STEP screw axes, no cut templates. Units mm."""
 from PIL import Image, ImageDraw, ImageFont
-from mini import STEP, ROOT, a, cq, local
+import json
+import sys
+from mini import STEP, ROOT, a, cq, local, PILOT_D
 
 s={k:v[0] for k,v in a.parts(cq.Assembly.importStep(str(STEP))).items()}
 im=Image.new('RGB',(1840,1450),'#F5F6F3')
@@ -47,7 +49,7 @@ for k in ('L1','L2','R1','R2','F1','F2','H1','H2'):
 for k in ('CL1','CL2','CR1','CR2'):
     h,v=base(s['M3x12_'+k].Center())
     hole(k,(h,v),(-81,0))
-label(550,554,'L / R 四孔攻牙，M3×12 从前拱底部拧入，免螺母',22,ink,False,'mm')
+label(550,554,f'L / R 四孔 Ø{PILOT_D:g}，M3×12 从前拱底部拧入，免螺母',22,ink,False,'mm')
 label(1120,168,'02    立仓底脚俯视',32,ink,True)
 label(1120,216,'仓内放螺母，螺钉从底部向上穿，孔距 14.5 mm',23)
 top=lambda p:(1440+p.x*4.8,270-p.y*4.8)
@@ -87,3 +89,39 @@ label(1110,1113,'绿色示意可粘区域',28,green,True)
 for j,t in enumerate(['中间四块是 W 胶台，每块约 220 mm²。','两端竖条贴托座，按压方向朝机身。','同色嵌片另粘在正面浅槽内。','只少量点胶，避开接缝、低槽和外缘。']):
     label(1110,1178+j*60,t,24)
 im.save(ROOT/'connections.png')
+
+# Optional comparison against the unmodified assembly from 371504e.
+if '--baseline' in sys.argv:
+    from mini_check import root_face
+    baseline = sys.argv[sys.argv.index('--baseline')+1]
+    old = {k:v[0] for k,v in a.parts(cq.Assembly.importStep(baseline)).items()}
+    windows = json.loads((ROOT/'checks.json').read_text())['root_sections']
+    im = Image.new('RGB',(1450,1000),'#F5F6F3')
+    d = ImageDraw.Draw(im)
+    label(42,55,'A2    /    托座根部截面对比',39,ink,True)
+    label(42,117,'俯视，机盖方向朝上。色块为座面上下连续相接的实体，细框为取样范围。',23)
+    cols = [('前挡柱','L','front'),('侧翼','L','wing'),('左后挡柱','L','rear'),('右后挡柱','R','rear')]
+    for col,(title,side,key) in enumerate(cols):
+        u = 342+col*305
+        entry = windows[side][key]
+        x,y,w,h = entry['window_xywh']
+        z = entry['z']
+        label(u,193,title,28,ink,True,'mm')
+        label(u,234,f'Z = {z} mm',20,ink,False,'mm')
+        for j,(parts,color) in enumerate([(old,'#667E89'),(s,green)]):
+            v = 405+j*338
+            if not col:
+                label(46,v,'原版' if not j else '加固版',29,color,True)
+            scale = 6.2
+            d.rectangle((u-w*scale/2,v-h*scale/2,u+w*scale/2,v+h*scale/2),'white','#BDCAC8',2)
+            face = root_face(parts['Cradle_'+side],x,y,w,h,z)
+            if j:
+                assert abs(face.Area()-entry['area_mm2'])<.001
+            points,tris = face.tessellate(.01,.1)
+            pixels = [(round(u+(p.x-x)*scale),round(v-(p.y-y)*scale)) for p in points]
+            for tri in tris:
+                d.polygon([pixels[i] for i in tri],fill=color)
+            label(u,v+157,f'{face.Area():.1f} mm²',26,color,True,'mm')
+    d.line((42,604,1408,604),fill=gray,width=2)
+    label(42,960,'前挡柱和侧翼取左件，右件同面积。截面均按相同比例绘制，面积变化不能直接换算成承载能力。',22)
+    im.save(ROOT/'roots.png')

@@ -20,10 +20,37 @@ def check_front_pilot(body,at,length):
                 penetration=engagement,straight_length=engagement-m.LEAD,
                 bottom_gap=m.PILOT_DEPTH-engagement,stock_check_d=12)
 
+def root_face(body,x,y,w,d,z):
+    def section(start):
+        slab = body.intersect(box(x,y,w,d,start,1))
+        return cq.Compound.makeCompound([f for f in slab.Faces()
+            if f.BoundingBox().zlen<1e-5 and abs(f.Center().z-z)<1e-5])
+    return section(z-1).intersect(section(z))
+
+
+def root_sections(body,side):
+    """Intersect upper and lower footprints at the old seat planes (mm²).
+
+    Use disjoint windows even where the new wing and front post merge.
+    """
+    sign = -1 if side=='L' else 1
+    out = {}
+    for key,x,y,w,d,z,minimum in [
+        ('front',111*sign,-12,24,25,30,430),
+        ('wing',128*sign,1,10,40,30,399),
+        ('rear',-81 if sign<0 else 87,32,19,14,27 if sign<0 else 30,175 if sign<0 else 239)]:
+        shared = root_face(body,x,y,w,d,z)
+        assert len(shared.Faces())==1 and shared.Area()>minimum,(side,key,shared.Area())
+        out[key] = dict(z=z,window_xywh=[x,y,w,d],area_mm2=round(shared.Area(),3))
+    return out
+
+
 def check(s):
     result = {'bodies':len(s),'interference_threshold_mm3':.001,'hardware':{},'lands_mm2':{},
               'distances_mm':{},'clearances_mm':{}}
     frame = PARTS.keys() | GREEN.keys() | SOFT.keys() | METAL.keys()
+    result['root_sections'] = {i:root_sections(s['Cradle_'+i],i) for i in 'LR'}
+    print('Seat intersections',result['root_sections'])
     def contact(i,j,v):
         depth = .025
         area = s[i].translate(tuple(depth*t for t in v)).intersect(s[j]).Volume()/depth
@@ -141,6 +168,7 @@ def check(s):
     result['brick_rails_mm']=round(brick.distance(rails),4)
     assert result['brick_rails_mm']>1.74
     for name,obj,k,limit in [('hot',keep,'P3',9),
+                              ('lid',cover,'Cradle_L',2.5),
                               ('lid',cover,'Cage',5.99),('lid',cover,'Inner_pad',.79),
                               ('lid',cover,'Outer_pad',.79),('hinge',hood,'Cradle_L',1.5),
                               ('hinge',hood,'Front_pad_L',1.5),

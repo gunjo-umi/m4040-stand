@@ -51,7 +51,7 @@ def arch_half():
     return arch.fuse(*ribs).clean().cut(box(109.5, -39.5, 36.4, 24.4, 3.8, 1, 2.2))
 
 
-def frame(open_top=False, raw=False):
+def frame(open_top=False, raw=False, bare_seat=False):
     base = cq.Assembly(name='02_Frame_REVIEW')
     trim = cq.Assembly(name='03_Pads_and_inlays_REVIEW')
     arch = arch_half()
@@ -87,7 +87,8 @@ def frame(open_top=False, raw=False):
             heel = box(-88, 96, 68, 68, 4, 13, 9)
         else:
             heel = box(72, 101, 69, 58, 4, 11, 9).fuse(box(59, 90, 68, 78, 15, 4, 4))
-        body = profile(rail, 4, 12.5).fuse(heel, seat, post, wing, back, *lips).clean()
+        uprights = () if bare_seat else (post, wing, back)
+        body = profile(rail, 4, 12.5).fuse(heel, seat, *uprights, *lips).clean()
         if raw:  # Manufacturing variant cuts its own pad seats and assembly holes.
             add(base, 'Cradle_'+end, body)
             continue

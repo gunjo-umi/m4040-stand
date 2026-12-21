@@ -209,11 +209,11 @@
       154.5,
       144.0
     ],
-    "triangles": 10750,
+    "triangles": 10236,
     "min_triangle_mm2": 0.00011892,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 268.918,
+    "volume_cm3": 287.18,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_L": {
@@ -234,11 +234,11 @@
       154.5,
       140.0
     ],
-    "triangles": 7492,
+    "triangles": 6880,
     "min_triangle_mm2": 0.00011895,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 262.673,
+    "volume_cm3": 269.984,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_R": {

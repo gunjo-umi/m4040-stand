@@ -30,8 +30,8 @@ def coupons():
             tests['Nut8'] = box(0,0,w,22,0,t).cut(m.hexagon(AF,level,10),pin(0,0,THRU,-1,10))
     # Print openings down like the cradles. Identify rows by edge scallops.
     block=box(0,0,32,24,0,m.PILOT_DEPTH+3)
-    for row,y in enumerate((-7,0,7),1):
-        d=round(m.PILOT_D+(row-2)*.1,2)
+    assert m.PILOT_D in m.TRIAL_DIAMETERS
+    for row,(y,d) in enumerate(zip((-7,0,7),m.TRIAL_DIAMETERS,strict=True),1):
         for x in (-7.5,7.5):
             block=block.cut(m.pilot(0,d).translate((x,y,0)))
         for i in range(row):

@@ -19,7 +19,8 @@ XYZ = (0,0,0)
 STEEL = cq.Color(.47,.49,.52,1,True)
 THRU, HEAD, AF, SIDE = 3.6, 6.6, 5.95, .25
 NUT_AF, NUT_H = 5.5, 2.4
-FRONT_GRIP, PILOT_D, PILOT_DEPTH, LEAD = 4., 2.7, 11., .4
+FRONT_GRIP, PILOT_D, PILOT_DEPTH, LEAD = 4., 2.6, 11., .4
+TRIAL_DIAMETERS = (2.6, 2.7, 2.8)  # Stable notch codes even when the production size changes.
 DRIVER_D, DRIVER_REACH, ACCESS_D = 7.3, 82., 8.4
 C_HEAD_Z = 52.15
 C_ROWS = (-20,-5.5)  # keep 2.8 mm of wall at the narrow end of the driver bore
@@ -103,8 +104,40 @@ def lap(left,right,y,w,z):
                (sign*7,y+sign*7,z+3.5),8)
 
 
+def upright_block(x,y,width,depth,bottom,top,radius):
+    """Round the two top corners only. Keep the full section at the seat."""
+    return (cq.Workplane('XY',origin=(x,y,bottom))
+            .box(width,depth,top-bottom,centered=(True,True,False))
+            .edges('|Y and >Z').fillet(radius).val())
+
+
+def supports(s,pad_x,stop,top):
+    # Bearing post and pad boss run into the seat. Bevel the exposed 3 mm
+    # overhang above the arch, whose already printed crown ends at Z=29.
+    post = upright_block(112*s,-19,24,11,23,top,9)
+    bevel = (cq.Workplane('YZ',origin=(-140,0,0))
+             .polyline([(-26,20),(-21.5,20),(-21.5,29.6),(-26,34.1)])
+             .close().extrude(280).val())
+    boss = upright_block(pad_x,-8.5,20,14,23,top-5,7)
+    # Carry the side fence into the rail, preserving the left hinge cutout.
+    wing = upright_block(128*s,1,10,40,12,144,4)
+    slope = (cq.Workplane('XZ',origin=(0,23,0))
+             .polyline([(127*s,11),(135*s,11),(135*s,20),(127*s,12)])
+             .close().extrude(44).val())
+    wing = wing.cut(slope)
+    back = upright_block(stop,31.7,19,12.6,4,144 if s<0 else top,7)
+    if s<0:
+        wing = wing.cut(box(-128,10,14,30,49,100))
+        # Thicken the formerly 4.6 mm rear stop along the 20 degree lid.
+        y = lambda x: 31.2 + (x+90.5)*math.tan(math.radians(a.ANGLE))
+        back = back.cut(a.profile([(-95,y(-95)),(-68,y(-68)),(-68,45),(-95,45)],3,150))
+    # Tie the rear stop into the rail from its very first printed layer.
+    web = box(90*s,30.5,24,13,4,12.5,2)
+    return post.cut(bevel),boss,wing,back,web
+
+
 def build_frame():
-    base,_ = a.frame(open_top=True,raw=True)
+    base,_ = a.frame(open_top=True,raw=True,bare_seat=True)
     PARTS.update({name:obj for name,(obj,_) in a.parts(base).items() if name!='Rear_tie'})
     # The rear crossbar is integral with both heels, leaving only one scarf.
     tie = a.profile([(-65,84),(-20,66),(20,66),(50,80),(50,107),
@@ -122,7 +155,7 @@ def build_frame():
         # Replace the deep front foam with a rigid integral boss and 2 mm sheet.
         x = 112*s
         pad_x = x + (2 if s<0 else 0)
-        cradle = cradle.fuse(front(pad_x,-8.5,cz,20,14,h,7))
+        cradle = cradle.fuse(*supports(s,pad_x,stop,cz+h/2+5))
         # Vertical glue lands for fascia; seat bears the mass, lips locate it.
         cradle = cradle.fuse(box(87*s,-2.25,14,3.5,29,29,1))
         cradle = cradle.cut(front(pad_x,-1.55,cz,14.6,1.9,h-15.4,.6),
@@ -130,8 +163,13 @@ def build_frame():
                             front(x,-24.2,iz,4.8+2*SIDE,1,eye_h+2*SIDE,2+SIDE),
                             box(rear,114,38.6,27.6,3.8,1.2,2.3))
         # Seat pads sit proud by 0.6 mm; nominal underside stays at Z=30.
-        cradle = cradle.cut(box(103*s,12,52,24.8,29.4,1),
+        # End the relief at the inside face of the wing, never slit its root.
+        cradle = cradle.cut(box(100*s,12,46,24.8,29.4,1),
                             box(103*s,12,30.6,16.6,28,3,1.3))
+        if s<0:
+            # Drop the thin ledge below the swept square corner of the lid.
+            # The seat pad pocket ends at Y=20.3 and the rear stop starts at 25.4.
+            cradle = cradle.cut(box(-103,23.5,52,3,27,4))
         SOFT['Seat_'+side] = box(103*s,12,30,16,28,2,1)
         SOFT['Front_pad_'+side] = front(pad_x,-1.5,cz,14,2,h-16,.5)
         SOFT['Rear_pad_'+side] = front(stop,25.5,cz,12,2,h-18,.5)
