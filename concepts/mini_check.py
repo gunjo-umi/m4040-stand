@@ -5,36 +5,20 @@ import mini as m
 from mini import a, p, pin, box, cq, dock, ROOT, JOINTS, SOFT, GREEN, PARTS, METAL
 from compact_check import evaluate, LAPTOP, STAND, TEST_FORCE, FACTOR
 
-def check_side_seat(body, nut, grip, at, slot):
-    """Check the printed geometry in the screw's frame after STEP read-back."""
-    def locate(shape):
-        return at(m.turn(shape,2,slot))
-    def clash(probe):
-        return locate(probe).intersect(body).Volume()
-    level = grip+m.STEP_DEPTH
-    # Sweep the nut along the open channel, then down into the smaller socket.
-    assert clash(box(0,-9,5.6,24.6,level+.15,2.55))<.001
-    assert clash(m.hexagon(m.SEAT_AF-.01,grip,m.STEP_DEPTH+m.NUT_H+.15))<.001
-    # Probe the step on the entry side and the ceiling just beyond the slot.
-    for z in (level-.05,level+m.CHANNEL_H):
-        assert clash(box(0,-4,1,1,z,.05))>.049
-    def point(x,y):
-        return locate(cq.Vertex.makeVertex(x,y,grip)).Center()
-    origin = point(0,0)
-    retreat = point(0,-.5)-origin
-    assert nut.translate(retreat).intersect(body).Volume()>.1
-    axis = locate(cq.Vertex.makeVertex(0,0,grip+1)).Center()
-    def free_angle(width):
-        return 30-math.degrees(math.acos(width*math.sqrt(3)/(2*m.NUT_AF)))
-    angle = free_angle(m.SEAT_AF)
-    for sign in (-1,1):
-        def overlap(deg):
-            return nut.rotate(origin,axis,sign*deg).intersect(body).Volume()
-        assert overlap(angle-.1)<1e-6 and overlap(angle+.5)>.0001
-    return dict(channel_width=m.AF, channel_height=m.CHANNEL_H,
-                seat_AF=m.SEAT_AF, depth=m.STEP_DEPTH,
-                play_deg_each_way=round(angle,3), previous_deg=round(free_angle(m.AF),3),
-                blocked_retreat_mm=.5)
+def check_front_pilot(body,at,length):
+    z=m.FRONT_GRIP
+    # Check material and air against the read-back, including the old slot.
+    stock=pin(0,0,12,z,m.PILOT_DEPTH+2)
+    region=at(stock).intersect(body)
+    assert abs(region.Volume()-(stock.Volume()-m.pilot(z).Volume()))<.001
+    assert at(pin(0,0,m.PILOT_D-.01,z,m.PILOT_DEPTH)).intersect(body).Volume()<.001
+    assert at(pin(0,0,m.PILOT_D+.01,z+m.LEAD,1)).intersect(body).Volume()>.03
+    assert at(pin(0,0,3,z+m.PILOT_DEPTH,.1)).intersect(body).Volume()>.70
+    engagement=length-z
+    assert m.PILOT_DEPTH-engagement>=3
+    return dict(pilot_d=m.PILOT_D,depth=m.PILOT_DEPTH,lead=m.LEAD,
+                penetration=engagement,straight_length=engagement-m.LEAD,
+                bottom_gap=m.PILOT_DEPTH-engagement,stock_check_d=12)
 
 def check(s):
     result = {'bodies':len(s),'interference_threshold_mm3':.001,'hardware':{},'lands_mm2':{},
@@ -46,15 +30,17 @@ def check(s):
         result['lands_mm2'][i+' / '+j+' '+str(tuple(round(t,3) for t in v))]=round(area,3)
         assert area>1,(i,j,area)
         return area
-    for idx,((a1,a2),ln,at,slot) in JOINTS.items():
+    for idx,((a1,a2),ln,at,direct) in JOINTS.items():
         screw = 'M3x%d_%s'%(ln,idx)
         nut = 'Nut_'+idx
-        grip = ln-3.15
+        grip = m.FRONT_GRIP if direct else ln-3.15
         # Full bearing rings underneath the cap and nut; check the physical seats.
         vec = (at(pin(0,0,1,1,1)).Center()-at(pin(0,0,1,0,1)).Center()).toTuple()
         ah = contact(screw,a1,vec)
-        an = contact(nut,a2,tuple(-q for q in vec))
-        assert ah>13.4 and an>15.6,(idx,ah,an)
+        assert ah>13.4,idx
+        if not direct:
+            an = contact(nut,a2,tuple(-q for q in vec))
+            assert an>15.6,idx
         # Axial paths include cap, socket driver, and straight insertion of screw.
         deep = idx[0] in 'CTB'
         # Full shaft down to the top of the cup head in the deep bores.
@@ -67,21 +53,24 @@ def check(s):
         bore = at(pin(0,0,3.58,0,grip))
         for name in (a1,a2):
             assert bore.intersect(s[name]).Volume()<.0001,idx
-        if slot is None:
+        if not direct:
             chase = m.hexagon(5.65,grip+.1,50)
             assert at(chase).intersect(s[a2]).Volume()<.001,idx
         else:
-            result.setdefault('side_seats',{})[idx]=check_side_seat(s[a2],s[nut],grip,at,slot)
+            assert nut not in s
+            result.setdefault('front_pilots',{})[idx]=check_front_pilot(s[a2],at,ln)
         # Bolt bore length and annular lands on both sides of the joint plane.
         z = {'F':3,'H':3,'B':5,'T':5,'C':57-m.C_HEAD_Z,'L':4,'R':4}[idx[0]]
         lands=[]
-        for name,start,stop in ((a1,0,z),(a2,z,grip)):
+        for name,start,stop in ((a1,0,z),(a2,z,ln if direct else grip)):
             ring = pin(0,0,6,start,stop-start).cut(pin(0,0,3.61,-1,20))
             ratio = at(ring).intersect(s[name]).Volume()/ring.Volume()
             lands.append(round(ratio,4))
             assert ratio>.999,(idx,name,ratio)
         result['hardware'][idx] = dict(pair=[a1,a2],length=ln,grip=grip,
-            tip_projection=round(ln-grip-2.4,2),seat=[round(ah,2),round(an,2)],bearing=lands)
+            seat=[round(ah,2)] if direct else [round(ah,2),round(an,2)],bearing=lands)
+        if not direct:
+            result['hardware'][idx]['tip_projection']=round(ln-grip-m.NUT_H,2)
         if deep:
             reach = (m.C_HEAD_Z if idx[0]=='C' else 21)-1.5
             assert reach<m.DRIVER_REACH
@@ -95,9 +84,10 @@ def check(s):
             assert gap>.84 and s[nut].BoundingBox().zmax<64
             result['hardware'][idx]['adapter_gap_mm']=round(gap,3)
     assert len(result['hardware'])==16
-    assert set(result['side_seats'])=={k+i for k in ('L','R') for i in ('1','2')}
+    assert set(result['front_pilots'])=={k+i for k in ('L','R') for i in ('1','2')}
     result['driver_mm']=dict(diameter=m.DRIVER_D,reach=m.DRIVER_REACH,hex=2.5,min_bit=2.2)
-    print('Head/nut seats and driver corridors OK')
+    assert len(s)==64 and sum(k.startswith('Nut_') for k in s)==12
+    print('Head/nut seats, direct pilots and driver corridors OK')
     for link in ('W_01','W_02'):
         for panel in ('P3','P4'):
             assert abs(contact(link,panel,(0,-1,0))-p.land_area(15))<.01
@@ -167,8 +157,8 @@ def check(s):
     # Trial error budgets on finished dimensions, not measured distributions.
     for title,nominal,errors in [('bore_diam',.6,[.2,.05]),('head_diam',1.1,[.2,.1]),
          ('driver_diam',m.ACCESS_D-m.DRIVER_D,[.2,.1]),('mount_tip',.85,[.25,.2,.2]),
-         ('nut_AF',m.AF-m.NUT_AF,[.2,.1]),('side_seat_AF',m.SEAT_AF-m.NUT_AF,[.2,.1]),
-         ('nut_height',m.CHANNEL_H-m.NUT_H,[.2,.1]),('tongue_width',.8,[.2,.2]),
+         ('nut_AF',m.AF-m.NUT_AF,[.2,.1]),('pilot_bottom',m.PILOT_DEPTH+m.FRONT_GRIP-12,[.25,.2,.2]),
+         ('tongue_width',.8,[.2,.2]),
          ('lap_end',.4,[.15,.15]),('W_fit',.50,[.15,.15]),('mark_fit',.5,[.15,.15]),
          ('thread_projection',.75,[.25,.20,.1]),('front_pads',1,[.2,.2,.1,.1]),
          ('lid_pads',1.6,[.2,.2,.1,.1]),('brick_width',3.5,[.3,.5]),('brick_depth',4,[.3,.5])]:

@@ -25,14 +25,19 @@ def coupons():
     for ln,t,w in [(8,6.5,24),(12,7.5,32)]:
         head = box(0,0,w,22,0,t).cut(pin(0,0,HEAD,-1,4.5),pin(0,0,THRU,-1,10))
         level = 3.5+ln-3.15-t
-        if ln==8:
-            nut = box(0,0,w,22,0,t).cut(m.hexagon(AF,level,10),pin(0,0,THRU,-1,10))
-        else:
-            tool = m.side_pocket(level).fuse(pin(0,0,THRU,-1,level+2))
-            nut = box(0,0,20,22,0,12).cut(tool).clean()
-            assert nut.isValid() and len(nut.Solids())==1
         tests['Head'+str(ln)] = head
-        tests['Nut'+str(ln)] = nut
+        if ln==8:
+            tests['Nut8'] = box(0,0,w,22,0,t).cut(m.hexagon(AF,level,10),pin(0,0,THRU,-1,10))
+    # Print openings down like the cradles. Identify rows by edge scallops.
+    block=box(0,0,32,24,0,m.PILOT_DEPTH+3)
+    for row,y in enumerate((-7,0,7),1):
+        d=round(m.PILOT_D+(row-2)*.1,2)
+        for x in (-7.5,7.5):
+            block=block.cut(m.pilot(0,d).translate((x,y,0)))
+        for i in range(row):
+            block=block.cut(pin(-16,y+(i-(row-1)/2)*2.3,1.6,-1,m.PILOT_DEPTH+5))
+    tests['Pilot12']=block.clean()
+    assert block.isValid() and len(block.Solids())==1
     tests['Brick'] = box(0,0,81.5,35.5,0,5,2).cut(box(0,0,73.5,27.5,-1,7))
     tests['Body'] = box(0,0,33,24,0,5).cut(box(0,-3,25,22,-1,7))
     tests['Slot'] = box(0,0,40.8,24,0,5).cut(box(0,-3,32.8,22,-1,7))
@@ -108,7 +113,7 @@ def plates():
     assert sample.exportStl(str(path/'C-mount.stl'),tolerance=.012,angularTolerance=.14,relative=False)
     readback(path/'C-mount.stl',2,sample.Volume())
     layouts={
-      '00_fit_gray':[('Head8',0,0),('Nut8',32,0),('Head12',64,0),('Nut12',104,0),
+      '00_fit_gray':[('Head8',0,0),('Nut8',32,0),('Head12',64,0),('Pilot12',104,0),
                      ('Tab_L',0,31),('Tab_R',34,31),('Sample_W',69,31),('Mark_test',118,31),
                      ('Brick',0,65),('C_column',90,64),('C_foot',118,82),
                      ('Body',0,109),('Slot',42,109),('Lid',92,109)],
@@ -148,12 +153,13 @@ def plates():
         book[plate]['parts']={}
         for key,shape in pieces.items():
             assert key not in display
-            if key=='Nut12':
-                spare=ROOT/'spares'/'Nut12.stl'
+            if key=='Pilot12':
+                spare=ROOT/'spares'/'M3-pilot.stl'
                 spare.parent.mkdir(exist_ok=True)
-                part=shapes[key].translate((90,90,0))
+                part=cq.Compound.makeCompound([shapes[key].translate((110,90,0)),
+                                               shapes['Head12'].translate((70,90,0))])
                 assert part.exportStl(str(spare),tolerance=.02,angularTolerance=.18,relative=False)
-                readback(spare,1,part.Volume())
+                readback(spare,2,part.Volume())
             obj=shape.translate(off)
             display[key]=(name,obj)
             b=obj.BoundingBox()

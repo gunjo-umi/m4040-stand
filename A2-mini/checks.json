@@ -1,5 +1,5 @@
 {
-  "bodies": 68,
+  "bodies": 64,
   "interference_threshold_mm3": 0.001,
   "hardware": {
     "L1": {
@@ -8,11 +8,9 @@
         "Cradle_L"
       ],
       "length": 12,
-      "grip": 8.85,
-      "tip_projection": 0.75,
+      "grip": 4.0,
       "seat": [
-        13.58,
-        16.02
+        13.58
       ],
       "bearing": [
         1.0,
@@ -25,11 +23,9 @@
         "Cradle_L"
       ],
       "length": 12,
-      "grip": 8.85,
-      "tip_projection": 0.75,
+      "grip": 4.0,
       "seat": [
-        13.58,
-        16.02
+        13.58
       ],
       "bearing": [
         1.0,
@@ -42,11 +38,9 @@
         "Cradle_R"
       ],
       "length": 12,
-      "grip": 8.85,
-      "tip_projection": 0.75,
+      "grip": 4.0,
       "seat": [
-        13.58,
-        16.02
+        13.58
       ],
       "bearing": [
         1.0,
@@ -59,11 +53,9 @@
         "Cradle_R"
       ],
       "length": 12,
-      "grip": 8.85,
-      "tip_projection": 0.75,
+      "grip": 4.0,
       "seat": [
-        13.58,
-        16.02
+        13.58
       ],
       "bearing": [
         1.0,
@@ -77,7 +69,6 @@
       ],
       "length": 8,
       "grip": 4.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -85,7 +76,8 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "tip_projection": 0.75
     },
     "F2": {
       "pair": [
@@ -94,7 +86,6 @@
       ],
       "length": 8,
       "grip": 4.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -102,7 +93,8 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "tip_projection": 0.75
     },
     "H1": {
       "pair": [
@@ -111,7 +103,6 @@
       ],
       "length": 8,
       "grip": 4.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -119,7 +110,8 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "tip_projection": 0.75
     },
     "H2": {
       "pair": [
@@ -128,7 +120,6 @@
       ],
       "length": 8,
       "grip": 4.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -136,7 +127,8 @@
       "bearing": [
         1.0,
         1.0
-      ]
+      ],
+      "tip_projection": 0.75
     },
     "CL1": {
       "pair": [
@@ -145,7 +137,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -154,6 +145,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 50.65,
       "access_D": 8.4,
       "adapter_gap_mm": 0.85
@@ -165,7 +157,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -174,6 +165,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 50.65,
       "access_D": 8.4,
       "adapter_gap_mm": 0.85
@@ -185,7 +177,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -194,6 +185,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 50.65,
       "access_D": 8.4,
       "adapter_gap_mm": 0.85
@@ -205,7 +197,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -214,6 +205,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 50.65,
       "access_D": 8.4,
       "adapter_gap_mm": 0.85
@@ -225,7 +217,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -234,6 +225,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 19.5,
       "access_D": 8.4
     },
@@ -244,7 +236,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -253,6 +244,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 19.5,
       "access_D": 8.4
     },
@@ -263,7 +255,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -272,6 +263,7 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 19.5,
       "access_D": 8.4
     },
@@ -282,7 +274,6 @@
       ],
       "length": 12,
       "grip": 8.85,
-      "tip_projection": 0.75,
       "seat": [
         13.58,
         16.02
@@ -291,19 +282,16 @@
         1.0,
         1.0
       ],
+      "tip_projection": 0.75,
       "driver_reach_mm": 19.5,
       "access_D": 8.4
     }
   },
   "lands_mm2": {
     "M3x12_L1 / Arch_L (0.0, 0.0, 1.0)": 13.58,
-    "Nut_L1 / Cradle_L (-0.0, -0.0, -1.0)": 16.019,
     "M3x12_L2 / Arch_L (0.0, 0.0, 1.0)": 13.58,
-    "Nut_L2 / Cradle_L (-0.0, -0.0, -1.0)": 16.019,
     "M3x12_R1 / Arch_R (0.0, 0.0, 1.0)": 13.58,
-    "Nut_R1 / Cradle_R (-0.0, -0.0, -1.0)": 16.019,
     "M3x12_R2 / Arch_R (0.0, 0.0, 1.0)": 13.58,
-    "Nut_R2 / Cradle_R (-0.0, -0.0, -1.0)": 16.019,
     "M3x8_F1 / Arch_L (0.0, 0.0, 1.0)": 13.58,
     "Nut_F1 / Arch_R (-0.0, -0.0, -1.0)": 16.019,
     "M3x8_F2 / Arch_L (0.0, 0.0, 1.0)": 13.58,
@@ -416,23 +404,15 @@
       "lower": 0.15,
       "upper": 0.75
     },
-    "side_seat_AF": {
-      "nominal": 0.25,
+    "pilot_bottom": {
+      "nominal": 3.0,
       "errors": [
+        0.25,
         0.2,
-        0.1
+        0.2
       ],
-      "lower": -0.05,
-      "upper": 0.55
-    },
-    "nut_height": {
-      "nominal": 0.65,
-      "errors": [
-        0.2,
-        0.1
-      ],
-      "lower": 0.35,
-      "upper": 0.95
+      "lower": 2.35,
+      "upper": 3.65
     },
     "tongue_width": {
       "nominal": 0.8,
@@ -521,42 +501,42 @@
       "upper": 4.8
     }
   },
-  "side_seats": {
+  "front_pilots": {
     "L1": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
+      "pilot_d": 2.7,
+      "depth": 11.0,
+      "lead": 0.4,
+      "penetration": 8.0,
+      "straight_length": 7.6,
+      "bottom_gap": 3.0,
+      "stock_check_d": 12
     },
     "L2": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
+      "pilot_d": 2.7,
+      "depth": 11.0,
+      "lead": 0.4,
+      "penetration": 8.0,
+      "straight_length": 7.6,
+      "bottom_gap": 3.0,
+      "stock_check_d": 12
     },
     "R1": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
+      "pilot_d": 2.7,
+      "depth": 11.0,
+      "lead": 0.4,
+      "penetration": 8.0,
+      "straight_length": 7.6,
+      "bottom_gap": 3.0,
+      "stock_check_d": 12
     },
     "R2": {
-      "channel_width": 5.95,
-      "channel_height": 3.05,
-      "seat_AF": 5.75,
-      "depth": 1.2,
-      "play_deg_each_way": 4.876,
-      "previous_deg": 9.534,
-      "blocked_retreat_mm": 0.5
+      "pilot_d": 2.7,
+      "depth": 11.0,
+      "lead": 0.4,
+      "penetration": 8.0,
+      "straight_length": 7.6,
+      "bottom_gap": 3.0,
+      "stock_check_d": 12
     }
   },
   "driver_mm": {

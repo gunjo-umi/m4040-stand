@@ -31,7 +31,7 @@ def hole(name,xy,offset):
 label(58,62,'A2    /    连接位置',42,ink,True)
 label(975,65,'M3 × 8    4 颗',29,blue,True)
 label(1230,65,'M3 × 12    12 颗',29,green,True)
-label(1530,65,'六角螺母    16 颗',26)
+label(1530,65,'六角螺母    12 颗',26)
 d.line((58,115,1782,115),fill=ink,width=2)
 label(58,168,'01    底座仰视',32,ink,True)
 label(336,168,'前拱在图上方，杯头从底面装入',23)
@@ -47,7 +47,7 @@ for k in ('L1','L2','R1','R2','F1','F2','H1','H2'):
 for k in ('CL1','CL2','CR1','CR2'):
     h,v=base(s['M3x12_'+k].Center())
     hole(k,(h,v),(-81,0))
-label(550,554,'L / R 螺母从前端侧插，落入六角窝后再装前拱',22,ink,False,'mm')
+label(550,554,'L / R 四孔攻牙，M3×12 从前拱底部拧入，免螺母',22,ink,False,'mm')
 label(1120,168,'02    立仓底脚俯视',32,ink,True)
 label(1120,216,'仓内放螺母，螺钉从底部向上穿，孔距 14.5 mm',23)
 top=lambda p:(1440+p.x*4.8,270-p.y*4.8)

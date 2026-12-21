@@ -19,7 +19,7 @@ XYZ = (0,0,0)
 STEEL = cq.Color(.47,.49,.52,1,True)
 THRU, HEAD, AF, SIDE = 3.6, 6.6, 5.95, .25
 NUT_AF, NUT_H = 5.5, 2.4
-SEAT_AF, STEP_DEPTH, CHANNEL_H = 5.75, 1.2, 3.05
+FRONT_GRIP, PILOT_D, PILOT_DEPTH, LEAD = 4., 2.7, 11., .4
 DRIVER_D, DRIVER_REACH, ACCESS_D = 7.3, 82., 8.4
 C_HEAD_Z = 52.15
 C_ROWS = (-20,-5.5)  # keep 2.8 mm of wall at the narrow end of the driver bore
@@ -47,10 +47,10 @@ def hexagon(af,z,h):
                 .extrude(h).val(),2,30)
 
 
-def side_pocket(grip):
-    """Insert along +Y, then seat toward the screw head (-Z)."""
-    channel = box(0,-8.25,AF,23.5,grip+STEP_DEPTH,CHANNEL_H)
-    return channel.fuse(hexagon(SEAT_AF,grip,STEP_DEPTH+.02)).clean()
+def pilot(z,diameter=PILOT_D):
+    """As-printed blind hole, 45 degree lead-in at the joint face."""
+    lead = cq.Solid.makeCone(diameter/2+LEAD,diameter/2,LEAD,(0,0,z),(0,0,1))
+    return lead.fuse(pin(0,0,diameter,z+LEAD,PILOT_DEPTH-LEAD)).clean()
 
 
 def deep_counterbore():
@@ -62,32 +62,32 @@ def deep_counterbore():
         pin(0,0,HEAD,-1.6,1.6)).clean()
 
 
-def fasten(idx, pair, base, length=12, slot=None, mount=False, spool=False):
-    """+Z from the bearing face under the head. Nut channels open before mating."""
+def fasten(idx, pair, base, length=12, direct=False, mount=False, spool=False):
+    """+Z from the bearing face under the head."""
     assert idx not in JOINTS
-    grip = length-3.15
+    grip = FRONT_GRIP if direct else length-3.15
     def at(s):
         if spool:
             s = turn(s,0,90)
         s = s.translate(base)
         return dock(s) if mount else s
-    bolt = pin(0,0,5.5,-3,3).fuse(pin(0,0,3,0,length)).cut(hexagon(2.5,-3.2,1.7))
-    nut = hexagon(NUT_AF,grip,NUT_H).cut(pin(0,0,3.04,grip-.1,NUT_H+.2))
+    shaft = pin(0,0,3,0,grip if direct else length)
+    if direct:
+        # Represent only the thread core in the pilot, so the STEP and STL
+        # both keep the actual pre-forming hole without solid interpenetration.
+        shaft = shaft.fuse(pin(0,0,2.45,grip,length-grip))
+    else:
+        nut = hexagon(NUT_AF,grip,NUT_H).cut(pin(0,0,3.04,grip-.1,NUT_H+.2))
+        METAL['Nut_'+idx] = at(nut)
+    bolt = pin(0,0,5.5,-3,3).fuse(shaft).cut(hexagon(2.5,-3.2,1.7))
     METAL['M3x%d_%s'%(length,idx)] = at(bolt)
-    METAL['Nut_'+idx] = at(nut)
     head = deep_counterbore() if mount else pin(0,0,HEAD,-50,50)
     shank = pin(0,0,THRU,-1,length+1.9)
-    if slot is None:
-        pocket = hexagon(AF,grip,12)
-    else:
-        # Raise the entry channel only. Seated nuts keep the original grip.
-        pocket = turn(side_pocket(grip),2,slot)
-        if slot:
-            METAL['Nut_'+idx] = at(turn(nut,2,slot))
     lo,hi = pair
     PARTS[lo] = PARTS[lo].cut(at(head),at(shank)).clean()
-    PARTS[hi] = PARTS[hi].cut(at(shank),at(pocket)).clean()
-    JOINTS[idx] = (pair,length,at,slot)
+    cuts = (pilot(grip),) if direct else (shank,hexagon(AF,grip,12))
+    PARTS[hi] = PARTS[hi].cut(*(at(c) for c in cuts)).clean()
+    JOINTS[idx] = (pair,length,at,direct)
 
 
 def lap(left,right,y,w,z):
@@ -138,13 +138,13 @@ def build_frame():
         SOFT['Rear_grip_'+side] = box(rear,114,38,27,0,5,2)
         SOFT['Front_grip_'+side] = box(109.5*s,-39.5,36,24,0,5,2)
         GREEN['Inlay_'+side] = front(x,-24.1,iz,4.8,.8,eye_h,2)
-        # Front tongue under seat; closed nut slots accessible before arch goes on.
+        # Retain the already printed tongues, form threads only in the cradles.
         tongue = box(108.5*s,-12,32,20,4,7.5)
         PARTS[arch] = PARTS[arch].fuse(tongue).cut(
             box(109.5*s,-39.5,36.6,24.6,3.8,1.2,2.3)).clean()
         PARTS[name] = cradle.cut(box(108.5*s,-12,32.8,20.8,3.5,8)).clean()
         for i,u in enumerate((101,116),1):
-            fasten(side+str(i),(arch,name),(u*s,-10,7.5),slot=0)
+            fasten(side+str(i),(arch,name),(u*s,-10,7.5),direct=True)
     lap('Arch_L','Arch_R',-37,31,16)
     lap('Cradle_L','Cradle_R',81,30,4)
     # Fixed 20 degree fork. Integrate the old loose shoe and jaws.

@@ -6,11 +6,11 @@
       133.0,
       53.0
     ],
-    "triangles": 6986,
+    "triangles": 10466,
     "min_triangle_mm2": 0.00033136,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 70.511,
+    "volume_cm3": 75.864,
     "edge_margin": 16.0,
     "parts": {
       "Head8": {
@@ -40,13 +40,13 @@
           7.5
         ]
       },
-      "Nut12": {
+      "Pilot12": {
         "x": 120.0,
         "y": 23.5,
         "size": [
-          20.0,
-          22.0,
-          12.0
+          32.0,
+          24.0,
+          14.0
         ]
       },
       "Tab_L": {
@@ -209,11 +209,11 @@
       154.5,
       144.0
     ],
-    "triangles": 10418,
+    "triangles": 10750,
     "min_triangle_mm2": 0.00011892,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 268.334,
+    "volume_cm3": 268.918,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_L": {
@@ -234,11 +234,11 @@
       154.5,
       140.0
     ],
-    "triangles": 7160,
+    "triangles": 7492,
     "min_triangle_mm2": 0.00011895,
     "reversed_normals": 0,
     "boundary_or_nonmanifold": 0,
-    "volume_cm3": 262.089,
+    "volume_cm3": 262.673,
     "edge_margin": 12.75,
     "parts": {
       "Cradle_R": {
