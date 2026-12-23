@@ -3,11 +3,15 @@
 
 **当前版 A2 绿色小箭头，20° 固定角，首件试装。** [总装 STEP](A2-mini/M4040-A2-mini.step) · [分盘与装配](A2-mini/README.md) · [A1 mini 七盘](A2-mini/plates/) · [材料表](A2-mini/BOM.csv) · [B、C、D 归档](archive/BCD/README.md)
 
+**[下载作者实打工程 3MF（8 盘）](panel-fit/04_front_L.3mf)** · [盘号对照及试装说明](A2-mini/README.md#实机试装与-3mf)
+
+作者实机试装时发现部分位置旷量较大，相关尺寸仍需按实物核对、优化。用胶水固定背板后，整架稳定性已满足作者的日常使用。后续可尝试裁切海绵块填缝减震，进一步减少晃动，效果待验证。
+
 ![A2 总装 STEP 正反面](A2-mini/review.png)
 
 实机黑色转轴侧外壳横向凸出约 16 mm，厚度无明显变化。A2 已调整两边托臂和饰板，补齐底架、电源仓与绕线筒连接。先打 [00 试配盘](A2-mini/plates/00_fit_gray/00_fit_gray.stl)。[造型研究](review/A-open/README.md)、[旧总装](review/README.md)和[旧四分件](panel-fit/README.md)仅供对比。
 
-沿用 [3 号拱形底座](docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[绕线细节](docs/A-cable.png) · [原三档俯视图](docs/parallel.png) · [底座对比](docs/footprint.png) · [早期几何与静力估算](concepts/compact_check.py)。当前为审查模型，未完成实机试配。
+沿用 [3 号拱形底座](docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[绕线细节](docs/A-cable.png) · [原三档俯视图](docs/parallel.png) · [底座对比](docs/footprint.png) · [早期几何与静力估算](concepts/compact_check.py)。
 
 ## 已确认（官方规格）
 - 整机：342.0 (宽) × 244.0 (深) × 31.52–34.68 mm (厚，前薄后厚楔形)
