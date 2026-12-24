@@ -1,17 +1,27 @@
 # Dell Inspiron M4040 3D打印散热架数据表
 整理 2026-12-20，来源见文末
 
-**当前版 A2 绿色小箭头，20° 固定角，首件试装。** [总装 STEP](A2-mini/M4040-A2-mini.step) · [分盘与装配](A2-mini/README.md) · [A1 mini 七盘](A2-mini/plates/) · [材料表](A2-mini/BOM.csv) · [B、C、D 归档](archive/BCD/README.md)
+**当前版 A2 绿色小箭头，20° 固定角，已实机在用（背板胶固定，旷量待优化）。** [总装 STEP](A2-mini/M4040-A2-mini.step) · [分盘与装配](A2-mini/README.md) · [A1 mini 七盘](A2-mini/plates/) · [材料表](A2-mini/BOM.csv) · [B、C、D 归档](archive/BCD/README.md)
 
-**[下载作者实打工程 3MF（8 盘）](panel-fit/04_front_L.3mf)** · [盘号对照及试装说明](A2-mini/README.md#实机试装与-3mf)
+**[⬇ 下载作者实打工程 3MF（8 盘）](A2-mini/M4040-A2-mini-8plates-A1mini.3mf)** · [盘号对照及试装说明](A2-mini/README.md#实机试装与-3mf)
+
+| 3MF 盘 | 对应分盘 STL | 备注 |
+|---|---|---|
+| 1 | 早期 00 试配 | ⚠️ 已被现行 00 取代，复打用 [现行 00 STL](A2-mini/plates/00_fit_gray/00_fit_gray.stl) |
+| 2–6 | 02_left / 03_right / 04_front_L / 05_front_R / 06_power | 顺序对应 |
+| 7 | 01_green | 绿件 |
+| 8 | spares/M3-pilot | M3 攻牙试样 |
+
+打印顺序：先打 00 试配、01 试胶，勿连打。材料 PETG 灰+绿，五金 M3×8×4 + M3×12×12、495 胶，详见 [材料表](A2-mini/BOM.csv)。实机照片待补（位置预留）。
+正式版复现脚本保留在 `concepts/`：mini_check.py / mini_plates.py / mini_map.py / mini_views.py / stability.py；其余历史脚本与旧目录已移入 `archive/`（只移不删）。
 
 作者实机试装时发现部分位置旷量较大，相关尺寸仍需按实物核对、优化。用胶水固定背板后，整架稳定性已满足作者的日常使用。后续可尝试裁切海绵块填缝减震，进一步减少晃动，效果待验证。
 
 ![A2 总装 STEP 正反面](A2-mini/review.png)
 
-实机黑色转轴侧外壳横向凸出约 16 mm，厚度无明显变化。A2 已调整两边托臂和饰板，补齐底架、电源仓与绕线筒连接。先打 [00 试配盘](A2-mini/plates/00_fit_gray/00_fit_gray.stl)。[造型研究](review/A-open/README.md)、[旧总装](review/README.md)和[旧四分件](panel-fit/README.md)仅供对比。
+实机黑色转轴侧外壳横向凸出约 16 mm，厚度无明显变化。A2 已调整两边托臂和饰板，补齐底架、电源仓与绕线筒连接。先打 [00 试配盘](A2-mini/plates/00_fit_gray/00_fit_gray.stl)。[造型研究](archive/review/A-open/README.md)、[旧总装](archive/review/README.md)和[旧四分件](archive/panel-fit-A/README.md)仅供对比。
 
-沿用 [3 号拱形底座](docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[绕线细节](docs/A-cable.png) · [原三档俯视图](docs/parallel.png) · [底座对比](docs/footprint.png) · [早期几何与静力估算](concepts/compact_check.py)。
+沿用 [3 号拱形底座](archive/docs/compact.md)。电源仓竖放，俯视时与红色机盖平行。[绕线细节](archive/docs/A-cable.png) · [原三档俯视图](archive/docs/parallel.png) · [底座对比](archive/docs/footprint.png) · [早期几何与静力估算](archive/concepts/compact_check.py)。
 
 ## 已确认（官方规格）
 - 整机：342.0 (宽) × 244.0 (深) × 31.52–34.68 mm (厚，前薄后厚楔形)
@@ -27,7 +37,7 @@
 - 右侧：音频出、音频入、光驱、USB×2。电源口在转轴后缘，光驱侧朝下时从上部水平插拔，见[戴尔接口图](https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-14-amd-m4040_setup%20guide_no-no.pdf#page=2)
 
 ## 热分布（iFixit N4050拆机图，同模具）
-- 用户实机触摸发现左 Ctrl 周边发热。底壳高温区包括追加照片中黄框内整片区域。按[估算范围](review/A-open/A-heat.png)留空，未实测温度。
+- 用户实机触摸发现左 Ctrl 周边发热。底壳高温区包括追加照片中黄框内整片区域。按[估算范围](archive/review/A-open/A-heat.png)留空，未实测温度。
 - 风扇：左后角，出风口在左侧后部
 - CPU散热片：中左部，单铜管连到左后风扇
 - 热区：左后四分之一最热；内存中部次之

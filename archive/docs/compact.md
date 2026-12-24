@@ -4,7 +4,7 @@
 
 ## 当前方案 A 双斜带
 
-[绿色总装 STEP](../review/M4040-A-green.step) · [橙色总装 STEP](../review/M4040-A-20deg.step) · [分组与净距](../review/README.md) · [495 胶粘饰板](../panel-fit/README.md) · [搁置方案归档](../archive/BCD/README.md)
+[绿色总装 STEP](../review/M4040-A-green.step) · [橙色总装 STEP](../review/M4040-A-20deg.step) · [分组与净距](../review/README.md) · [495 胶粘饰板](../panel-fit-A/README.md) · [搁置方案归档](../BCD/README.md)
 
 以下仓位和稳定性数据来自早期概念模型。总装已将前拱拆为左右两段，更新电源仓、脚垫及绕线路径，尚未据实物重量更新稳定性估算。
 
@@ -43,7 +43,7 @@
 ## 数据与验证范围
 
 - [戴尔规格书第 2 页](https://dl.dell.com/manuals/all-products/esuprt_laptop/esuprt_inspiron_laptop/inspiron-14-3420_reference%20guide_en-us.pdf#page=2)明确列出 M4040。整机宽 342 mm、深 244 mm、厚 31.52–34.68 mm。具体重量取决于配置。
-- [静力筛选](../concepts/compact_check.py)沿用[主机和支架的假设重量与重心范围](../concepts/stability.py)。以四脚有效接触点围成的多边形计算，扣除 5 mm 余量。空仓 256 组、装仓 4096 组假设组合的最小边距分别为 56、54 mm。在 372 mm 高处水平施力，估算倾倒临界力下界分别约为 3.33、3.98 N。以上都是模型输出，不能当作实测承载能力。
+- [静力筛选](../concepts/compact_check.py)沿用[主机和支架的假设重量与重心范围](../../concepts/stability.py)。以四脚有效接触点围成的多边形计算，扣除 5 mm 余量。空仓 256 组、装仓 4096 组假设组合的最小边距分别为 56、54 mm。在 372 mm 高处水平施力，估算倾倒临界力下界分别约为 3.33、3.98 N。以上都是模型输出，不能当作实测承载能力。
 - 若完全不计支架自重的稳定作用，短脚估算仅 2.61 N，低于暂定筛选值 3.125 N。将前脚延长 11 mm 后约 3.13 N，余量很小。未测重心和摩擦前不据此定版。先称重和测四脚反力，再以配重、保护绳检查三档下的拔线、滑动与翻倒趋势。
 - [Blender 脚本](../concepts/compact.py)用于外观与布置对比。未验证真实干涉、结构强度、打印分件或热性能。独立后台运行 `blender -b --factory-startup -P concepts/compact.py` 可生成三张图。运行 `python -B concepts/compact_check.py` 可复核仓位、间隙与倾倒估算。
 - Blender 5.2.6 渲染检查每套装机包含 183 个网格、96,280 个三角面，无错误。保留独立零件的接触面提示（每套 15–16 处）。右窗内部 1,777 个采样点的射线均穿过饰板。

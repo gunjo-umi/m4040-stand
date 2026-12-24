@@ -1,6 +1,8 @@
+> 八盘 3MF 已移至 [A2-mini/M4040-A2-mini-8plates-A1mini.3mf](../../A2-mini/M4040-A2-mini-8plates-A1mini.3mf)。
+
 # A 双窗旧版 · 495 胶粘饰板
 
-四分件会覆盖新增热区。请使用 [A2 总装和分盘](../A2-mini/README.md)，本页保留试片和历史说明。
+四分件会覆盖新增热区。请使用 [A2 总装和分盘](../../A2-mini/README.md)，本页保留试片和历史说明。
 
 [绿色总装 STEP](../review/M4040-A-green.step) · [橙色总装 STEP](../review/M4040-A-20deg.step) · [A 饰板 STEP](display.step) · [整机审查说明](../review/README.md)
 
